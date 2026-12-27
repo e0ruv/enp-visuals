@@ -396,14 +396,31 @@ ul{list-style:none; margin:0; padding:0}
   background-color:rgba(255,255,255,.10); background-image:linear-gradient(135deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.03) 48%, rgba(255,255,255,.10) 100%);
   -webkit-backdrop-filter:blur(18px) saturate(190%) brightness(1.04); backdrop-filter:blur(18px) saturate(190%) brightness(1.04);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(0,0,0,.22), 0 0 0 .5px rgba(255,255,255,.18), 0 4px 12px rgba(0,0,0,.2)}
-.lb-side .watch{margin-top:auto; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 18px; border-radius:999px;
-  font-size:14px; font-weight:500; color:#fff; background-color:rgba(255,255,255,.12);
-  background-image:linear-gradient(135deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.03) 48%, rgba(255,255,255,.1) 100%);
-  -webkit-backdrop-filter:blur(20px) saturate(190%); backdrop-filter:blur(20px) saturate(190%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(0,0,0,.22), 0 0 0 .5px rgba(255,255,255,.18), 0 8px 22px rgba(0,0,0,.3);
-  transition:transform .3s var(--ease), background-color .25s var(--ease)}
-.lb-side .watch:hover{background-color:rgba(255,255,255,.2)}
-.lb-side .watch:active{transform:scale(.97)}
+.lb-desc{margin:0; font-size:14px; line-height:1.6; letter-spacing:-.005em; color:rgba(245,245,247,.8); white-space:pre-wrap; overflow-wrap:anywhere}
+.lb-frame{display:flex; flex-direction:column; gap:6px; margin-top:2px}
+.lb-frame-label{font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:#86868B}
+.lb-frame-val{display:inline-flex; align-self:flex-start; align-items:center; max-width:100%; padding:6px 12px; border-radius:999px; font-size:12.5px; font-weight:500; letter-spacing:-.005em; color:#F5F5F7; line-height:1.15; overflow-wrap:anywhere;
+  background-color:rgba(255,255,255,.10); background-image:linear-gradient(135deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.03) 48%, rgba(255,255,255,.10) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(0,0,0,.22), 0 0 0 .5px rgba(255,255,255,.18), 0 4px 12px rgba(0,0,0,.2)}
+.lb-palette{display:flex; gap:4px; height:22px; margin-top:2px}
+.pal-sw{flex:1 1 0; min-width:22px; height:100%; padding:0; border:0; border-radius:6px; cursor:pointer;
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28), inset 0 1px 0 rgba(255,255,255,.16), 0 2px 6px rgba(0,0,0,.25);
+  transition:transform .25s var(--ease); -webkit-tap-highlight-color:transparent}
+.pal-sw:hover{transform:translateY(-1px)}
+.pal-sw:active{transform:scale(.95)}
+.lb-bar-l{display:flex; align-items:center; gap:8px}
+.lb-sound{display:inline-flex; align-items:center; gap:7px; padding:8px 14px 8px 11px; border:0; border-radius:999px; cursor:pointer;
+  font-family:inherit; font-size:13px; font-weight:600; letter-spacing:-.01em; color:#fff; white-space:nowrap;
+  background-color:rgba(22,22,26,.44); background-image:var(--lg-sheen-dark);
+  -webkit-backdrop-filter:blur(24px) saturate(200%) brightness(1.04); backdrop-filter:blur(24px) saturate(200%) brightness(1.04);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.3), 0 0 0 .5px rgba(255,255,255,.18), 0 8px 22px rgba(0,0,0,.28);
+  transition:transform .3s var(--ease), background-color .25s var(--ease); -webkit-tap-highlight-color:transparent}
+.lb-sound:hover{background-color:rgba(44,44,50,.62)}
+.lb-sound:active{transform:scale(.95)}
+.lb-sound svg{width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+.lb-sound .snd-off{display:none}
+.lb-sound[aria-pressed="false"] .snd-on{display:none}
+.lb-sound[aria-pressed="false"] .snd-off{display:block}
 .lb-bar{position:absolute; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; padding:clamp(14px,2.6vh,24px) clamp(16px,3vw,40px); z-index:6; pointer-events:none}
 .lb.open .lb-bar > *{pointer-events:auto}
 .lb-count{font-size:13px; font-weight:600; color:#fff; font-variant-numeric:tabular-nums; padding:9px 15px; border-radius:999px;
@@ -599,7 +616,6 @@ ul{list-style:none; margin:0; padding:0}
   .lb-arrow{top:26%}
   .lb-arrow.next{right:10px}
   .lb-arrow.prev{left:10px}
-  .lb-side .watch{margin-top:6px}
 }
 @media (max-width:640px){
   html{scroll-padding-top:74px}
@@ -836,7 +852,14 @@ ul{list-style:none; margin:0; padding:0}
 <!-- ============================================================== work viewer -->
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
   <div class="lb-bar">
-    <span class="lb-count" id="lbCount">01 / 07</span>
+    <div class="lb-bar-l">
+      <span class="lb-count" id="lbCount">01 / 07</span>
+      <button class="lb-sound" id="lbSound" type="button" aria-pressed="true" hidden>
+        <svg class="snd-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>
+        <svg class="snd-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
+        <span id="lbSoundLabel">Sound on</span>
+      </button>
+    </div>
   </div>
   <button class="lb-close" id="lbClose" type="button" aria-label="Close">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -852,8 +875,13 @@ ul{list-style:none; margin:0; padding:0}
     <aside class="lb-side" id="lbSide">
       <span class="lb-kind" id="lbKicker">Video · 01</span>
       <h3 id="lbTitle">—</h3>
+      <p class="lb-desc" id="lbDesc" hidden></p>
+      <div class="lb-frame" id="lbFrameRow" hidden>
+        <span class="lb-frame-label" id="lbFrameLabel">Frame</span>
+        <span class="lb-frame-val" id="lbFrame"></span>
+      </div>
+      <div class="lb-palette" id="lbPalette" role="group" aria-label="Color palette" hidden></div>
       <div class="lb-tools" id="lbTools" hidden></div>
-      <a class="watch" id="lbWatch" href="#" target="_blank" rel="noopener" hidden><span data-i18n="lb.open">Open source file</span></a>
     </aside>
   </div>
 </div>
@@ -903,6 +931,7 @@ ul{list-style:none; margin:0; padding:0}
         </div>
       </details>
 
+      <div class="field"><label data-i18n="f.title">Title</label><input id="fTitle" type="text" placeholder="Nocturne"></div>
       <div class="field row2">
         <div><label data-i18n="f.type">Genre</label>
           <select id="fType"><option value="video">Video · 영상</option><option value="design">Design · 디자인</option></select></div>
@@ -915,8 +944,15 @@ ul{list-style:none; margin:0; padding:0}
             <option value="square">Square</option>
           </select></div>
       </div>
-      <div class="field"><label data-i18n="f.title">Title</label><input id="fTitle" type="text" placeholder="Nocturne"></div>
+      <div class="field row2">
+        <div><label data-i18n="f.frame">Frame</label><input id="fFrame" type="text" data-i18n-placeholder="f.frame.ph" placeholder="예: 4:3, 16:9, 2.39:1" autocomplete="off"></div>
+        <div><label data-i18n="f.palette">Color palette (HEX)</label><input id="fPalette" type="text" data-i18n-placeholder="f.palette.ph" placeholder="예: #16140E, #372C21, #976735, #E8C48A" autocomplete="off" spellcheck="false"></div>
+      </div>
       <div class="field"><label data-i18n="f.tools">Made with — tools / apps</label><input id="fTools" type="text" placeholder="예: Higgsfield, Premiere Pro, After Effects, Photoshop" autocomplete="off"></div>
+      <div class="field row2">
+        <div><label data-i18n="f.descKo">Description (Korean)</label><textarea id="fDescKo" rows="3" data-i18n-placeholder="f.descKo.ph" placeholder="작품 소개나 기획 의도를 적어 주세요 (선택)"></textarea></div>
+        <div><label data-i18n="f.descEn">Description (English)</label><textarea id="fDescEn" rows="3" data-i18n-placeholder="f.descEn.ph" placeholder="Describe the work or the idea behind it (optional)"></textarea></div>
+      </div>
 
       <div class="files">
         <label class="drop" id="posterDrop">
@@ -1004,7 +1040,7 @@ const I18N = {
     'work.eyebrow':'포트폴리오', 'work.title':'선택 작업', 'work.meta':'작업<br>영상 · 디자인',
     'filter.all':'전체', 'filter.video':'영상', 'filter.design':'디자인',
     'group.motion':'영상', 'group.designs':'디자인',
-    'lb.open':'원본 파일 열기', 'lb.film':'영상', 'lb.still':'디자인',
+    'lb.sound.on':'소리 켜짐', 'lb.sound.off':'소리 꺼짐', 'lb.frame':'프레임', 'lb.film':'영상', 'lb.still':'디자인',
     'pin.title':'관리자 접근', 'pin.sub':'4자리 코드를 입력하세요.', 'pin.err':'코드가 맞지 않습니다',
     'pin.cancel':'취소', 'pin.enter':'입장',
     'admin.title':'작품 관리', 'admin.hint':'이 브라우저에 저장되고, GitHub을 연결하면 바로 커밋됩니다', 'admin.close':'닫기',
@@ -1013,6 +1049,8 @@ const I18N = {
     'admin.note':'GitHub을 연결하면 저장·삭제·순서 변경 때마다 <b>data/works.json</b>과 올린 파일이 저장소에 바로 커밋됩니다. 토큰이 없으면 이 브라우저에만 저장되니, <b>works.json</b>을 내려받아 <b>data/works.json</b>에 넣어 배포하세요.',
     'f.type':'장르 (Genre)', 'f.title':'제목', 'f.tools':'제작 툴 / 프로그램 (Made with)',
     'f.media':'영상 URL (mp4 / webm / YouTube / Vimeo)', 'f.poster':'썸네일 · 이미지 URL', 'f.ratio':'카드 비율',
+    'f.frame':'프레임 (Frame)', 'f.frame.ph':'예: 4:3, 16:9, 2.39:1', 'f.palette':'색상코드 (HEX Palette)', 'f.palette.ph':'예: #16140E, #372C21, #976735, #E8C48A',
+    'f.descKo':'작품 소개 (한글)', 'f.descKo.ph':'작품 소개나 기획 의도를 적어 주세요 (선택)', 'f.descEn':'작품 소개 (영문)', 'f.descEn.ph':'영문 소개를 적어 주세요 (선택)',
     'f.poster.pick':'썸네일 · 이미지 선택', 'f.poster.hint':'사진 보관함에서 고르기 · 큰 이미지는 자동으로 줄입니다 · 비우면 영상에서 자동 추출',
     'f.video.pick':'영상 파일 선택', 'f.video.hint':'mp4 · mov · webm — media/에 올라갑니다 (95MB 이하)',
     'f.none':'선택된 파일 없음', 'f.preview':'올릴 썸네일 미리보기',
@@ -1021,7 +1059,7 @@ const I18N = {
     'f.auto.btn':'영상에서 따기', 'f.auto.re':'다시 따기',
     'f.auto.tip':'썸네일을 비워 두면 영상에서 자동으로 대표 프레임을 따옵니다',
     'facts.tools':'제작 툴',
-    'toast.saved':'저장했습니다', 'toast.deleted':'삭제했습니다', 'toast.exported':'works.json 내려받기 완료',
+    'toast.saved':'저장했습니다', 'toast.deleted':'삭제했습니다', 'toast.exported':'works.json 내려받기 완료', 'toast.copied':'복사했습니다',
     'toast.imported':'작품 목록을 가져왔습니다', 'toast.badfile':'파일을 읽을 수 없습니다', 'toast.reset':'샘플로 되돌렸습니다',
     'toast.notitle':'제목을 먼저 입력하세요', 'toast.big':'영상은 95MB 이하만 올릴 수 있습니다',
     'toast.uploading':'파일 올리는 중…', 'toast.uploadfail':'업로드에 실패했습니다 — 다시 시도해 주세요',
@@ -1060,7 +1098,7 @@ const I18N = {
     'work.eyebrow':'Portfolio', 'work.title':'Selected work', 'work.meta':'works<br>Video &amp; design',
     'filter.all':'All', 'filter.video':'Video', 'filter.design':'Design',
     'group.motion':'Video', 'group.designs':'Design',
-    'lb.open':'Open source file', 'lb.film':'Video', 'lb.still':'Design',
+    'lb.sound.on':'Sound on', 'lb.sound.off':'Sound off', 'lb.frame':'Frame', 'lb.film':'Video', 'lb.still':'Design',
     'pin.title':'Admin access', 'pin.sub':'Enter the 4-digit code.', 'pin.err':'Wrong code',
     'pin.cancel':'Cancel', 'pin.enter':'Enter',
     'admin.title':'Works manager', 'admin.hint':'Saved in this browser — commits to GitHub when connected', 'admin.close':'Close',
@@ -1069,6 +1107,8 @@ const I18N = {
     'admin.note':'With GitHub connected, Save / Delete / Reorder commits <b>data/works.json</b> and any uploaded file to the repository on its own. Without a token everything stays in this browser — export <b>works.json</b> and put it in <b>data/works.json</b> to publish by hand.',
     'f.type':'Genre', 'f.title':'Title', 'f.tools':'Made with — tools / apps',
     'f.media':'Video URL (mp4 / webm / YouTube / Vimeo)', 'f.poster':'Thumbnail / image URL', 'f.ratio':'Card shape',
+    'f.frame':'Frame', 'f.frame.ph':'e.g. 4:3, 16:9, 2.39:1', 'f.palette':'Color palette (HEX)', 'f.palette.ph':'e.g. #16140E, #372C21, #976735, #E8C48A',
+    'f.descKo':'Description (Korean)', 'f.descKo.ph':'Describe the work in Korean (optional)', 'f.descEn':'Description (English)', 'f.descEn.ph':'Describe the work or the idea behind it (optional)',
     'f.poster.pick':'Thumbnail · image', 'f.poster.hint':'From your photo library — large images are resized automatically · leave empty to auto-extract',
     'f.video.pick':'Video file', 'f.video.hint':'mp4 / mov / webm — uploaded to media/ (under 95MB)',
     'f.none':'No file chosen', 'f.preview':'Preview of the thumbnail to upload',
@@ -1077,7 +1117,7 @@ const I18N = {
     'f.auto.btn':'Extract from video', 'f.auto.re':'Extract again',
     'f.auto.tip':'Leave the thumbnail empty and a representative frame is pulled from the video automatically',
     'facts.tools':'Made with',
-    'toast.saved':'Saved', 'toast.deleted':'Deleted', 'toast.exported':'works.json exported',
+    'toast.saved':'Saved', 'toast.deleted':'Deleted', 'toast.exported':'works.json exported', 'toast.copied':'Copied',
     'toast.imported':'Works imported', 'toast.badfile':'Could not read that file', 'toast.reset':'Sample works restored',
     'toast.notitle':'Add a title first', 'toast.big':'Video must be under 95MB',
     'toast.uploading':'Uploading…', 'toast.uploadfail':'Upload failed — please try again',
@@ -1136,7 +1176,17 @@ function normalizeWork(w){
   const out = (w.type === 'photo') ? {...w, type:'design'} : {...w};
   if (Array.isArray(out.tools)) out.tools = out.tools.map(x => String(x || '').trim()).filter(Boolean).join(', ');
   else if (out.tools != null) out.tools = String(out.tools).trim();
+  if (out.frame != null){ out.frame = String(out.frame).trim(); if (!out.frame) delete out.frame; }
+  if (out.palette != null){ const pal = hexList(out); if (pal.length) out.palette = pal.join(', '); else delete out.palette; }
+  if (out.desc != null){ out.desc = String(out.desc).trim(); if (!out.desc) delete out.desc; }
+  if (out.descKo != null){ out.descKo = String(out.descKo).trim(); if (!out.descKo) delete out.descKo; }
+  if (out.descEn != null){ out.descEn = String(out.descEn).trim(); if (!out.descEn) delete out.descEn; }
   return out;
+}
+/* description in the current site language: Korean → descKo || descEn, English → descEn || descKo; legacy single `desc` still works */
+function descFor(w, lg){
+  const ko = String(w && w.descKo || '').trim(), en = String(w && w.descEn || '').trim(), legacy = String(w && w.desc || '').trim();
+  return lg === 'ko' ? (ko || legacy || en) : (en || legacy || ko);
 }
 
 /* try to read data/works.json when the site is served over http(s) */
@@ -1167,6 +1217,21 @@ function toolsList(w){
   return out;
 }
 function toolsText(w){ return toolsList(w).join(', '); }
+/* colour palette — comma / space separated HEX codes (#16140E, 16140e, fff) -> ['#16140E', ...] */
+function hexList(w){
+  const v = w && w.palette;
+  const arr = Array.isArray(v) ? v : String(v == null ? '' : v).split(/[\s,，]+/);
+  const out = [];
+  arr.forEach(x => {
+    let s = String(x == null ? '' : x).trim().replace(/^#/, '');
+    if (/^[0-9a-fA-F]{3}$/.test(s)) s = s.split('').map(c => c + c).join('');
+    if (/^[0-9a-fA-F]{6}$/.test(s)){
+      const hex = '#' + s.toUpperCase();
+      if (out.indexOf(hex) < 0) out.push(hex);
+    }
+  });
+  return out;
+}
 /* Genre: a work's own genre/category/tag if present, otherwise its type (video / design) */
 function genreLabel(w){
   if (!w) return '';
@@ -1455,17 +1520,68 @@ function openLightbox(id){
   lightboxIndex = idx;
   $('#lbMedia').classList.remove('sw-r', 'sw-l');
   $('.lb-side').classList.remove('side-in');
-  paintLightbox(0);
   $('#lb').classList.add('open');
   document.body.classList.add('locked');
+  paintLightbox(0);
   $('#lbClose').focus({preventScroll:true});
+}
+
+/* Sound toggle shown beside the counter while a lightbox video is playing.
+   `on === null` hides it (designs · iframes · no video). */
+function setSoundUI(on){
+  const btn = $('#lbSound'); if (!btn) return;
+  if (on === null){ btn.hidden = true; return; }
+  btn.hidden = false;
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  const label = on ? t('lb.sound.on') : t('lb.sound.off');
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+  const txt = $('#lbSoundLabel'); if (txt) txt.textContent = label;
+}
+
+/* The viewer opens from the user's click, so the video starts with sound
+   (muted = false, volume = 1). Only if the browser blocks unmuted playback do we
+   fall back to muted playback and flip the toggle to OFF — the user can press it. */
+function startLightboxVideo(v){
+  v.muted = false; v.defaultMuted = false; v.volume = 1;
+  setSoundUI(true);
+  let pr = null;
+  try { pr = v.play(); } catch(e){ return; }
+  if (pr && pr.then) pr.catch(err => {
+    if (!v.isConnected || v.muted) return;
+    /* only an autoplay-policy block calls for the muted fallback — a codec that
+       cannot decode would fail the same way muted, so leave the toggle as is */
+    if (err && err.name && err.name !== 'NotAllowedError') return;
+    v.muted = true;
+    setSoundUI(false);
+    const p2 = v.play(); if (p2 && p2.catch) p2.catch(()=>{});
+  });
+}
+
+function copyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+    return navigator.clipboard.writeText(text).then(() => true).catch(() => legacyCopy(text));
+  }
+  return Promise.resolve(legacyCopy(text));
+}
+function legacyCopy(text){
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed; left:-9999px; top:0; opacity:0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch(e){ return false; }
 }
 
 function paintLightbox(dir){
   const w = lightboxList[lightboxIndex];
   if (!w) return;
   const media = $('#lbMedia');
+  media.querySelectorAll('video').forEach(el => { try { el.pause(); el.removeAttribute('src'); el.load(); } catch(e){} });
   media.innerHTML = '';
+  setSoundUI(null);
   const url = mediaOf(w);
   if (typeKey(w) === 'video' && url){
     const e = embedFor(url);
@@ -1475,11 +1591,12 @@ function paintLightbox(dir){
       media.appendChild(f);
     } else {
       const v = document.createElement('video');
-      v.src = e.src; v.controls = true; v.autoplay = true; v.muted = true; v.loop = true; v.playsInline = true;
+      v.src = e.src; v.controls = true; v.autoplay = true; v.muted = false; v.defaultMuted = false; v.volume = 1; v.loop = true; v.playsInline = true;
       v.setAttribute('playsinline', ''); v.preload = 'auto';
       if (posterOf(w)) v.poster = posterOf(w);
+      v.addEventListener('volumechange', () => { if (v === media.querySelector('video')) setSoundUI(!v.muted && v.volume > 0); });
       media.appendChild(v);
-      v.play().catch(()=>{});
+      startLightboxVideo(v);
     }
   } else if (posterOf(w)){
     const img = document.createElement('img');
@@ -1495,6 +1612,27 @@ function paintLightbox(dir){
   $('#lbCount').textContent = `${pad2(lightboxIndex+1)} / ${pad2(lightboxList.length)}`;
   $('#lbKicker').textContent = genreLabel(w) + ' · ' + num;
   $('#lbTitle').textContent = w.title || '—';
+  const descEl = $('#lbDesc');
+  if (descEl){
+    const txt = descFor(w, lang);
+    descEl.textContent = txt;
+    descEl.hidden = !txt;
+  }
+  const frameRow = $('#lbFrameRow');
+  if (frameRow){
+    const fr = String(w.frame || '').trim();
+    const frLabel = $('#lbFrameLabel'); if (frLabel) frLabel.textContent = t('lb.frame');
+    const frVal = $('#lbFrame'); if (frVal) frVal.textContent = fr;
+    frameRow.hidden = !fr;
+  }
+  const palBox = $('#lbPalette');
+  if (palBox){
+    const pal = hexList(w);
+    palBox.hidden = !pal.length;
+    palBox.innerHTML = pal.length
+      ? pal.map(hex => `<button class="pal-sw" type="button" data-hex="${esc(hex)}" title="${esc(hex)}" aria-label="${esc(hex)}" style="background-color:${esc(hex)}"></button>`).join('')
+      : '';
+  }
   const tools = toolsList(w);
   const toolsBox = $('#lbTools');
   if (toolsBox){
@@ -1503,12 +1641,6 @@ function paintLightbox(dir){
       ? `<span class="lb-tools-label">${esc(t('facts.tools'))}</span><div class="tool-chips">${tools.map(x => `<span class="tool-chip">${esc(x)}</span>`).join('')}</div>`
       : '';
   }
-  const watch = $('#lbWatch');
-  if (typeKey(w) === 'video' && url){
-    watch.hidden = false;
-    watch.href = /^https?:|^media\//.test(url) ? url : '#';
-  } else watch.hidden = true;
-  const v = media.querySelector('video'); if (v) v.play().catch(()=>{});
   if (dir){
     const side = $('.lb-side');
     media.classList.remove('sw-r', 'sw-l'); void media.offsetWidth;
@@ -1614,7 +1746,11 @@ function fillForm(w){
   if (!w) return;
   $('#fType').value = typeKey(w);
   $('#fTitle').value = w.title || '';
+  $('#fFrame').value = w.frame || '';
+  $('#fPalette').value = hexList(w).join(', ');
   $('#fTools').value = toolsText(w);
+  $('#fDescKo').value = w.descKo || w.desc || '';
+  $('#fDescEn').value = w.descEn || '';
   $('#fMedia').value = mediaOf(w);
   $('#fPoster').value = posterOf(w);
   $('#fRatio').value = w.ratio || (typeKey(w) === 'video' ? 'feature' : 'portrait');
@@ -1647,7 +1783,11 @@ function readForm(){
   return {
     type: $('#fType').value === 'video' ? 'video' : 'design',
     title: $('#fTitle').value.trim(),
+    frame: $('#fFrame').value.trim(),
+    palette: hexList({ palette: $('#fPalette').value }).join(', '),
     tools,
+    descKo: $('#fDescKo').value.trim(),
+    descEn: $('#fDescEn').value.trim(),
     media: $('#fMedia').value.trim(),
     poster: $('#fPoster').value.trim(),
     ratio: $('#fRatio').value
@@ -1718,10 +1858,14 @@ async function saveWork(){
       const next = {...prev, ...data};
       if (!next.poster && prev.poster) next.poster = prev.poster;
       if (!next.media && prev.media) next.media = prev.media;
+      ['frame','palette','descKo','descEn'].forEach(k => { if (!next[k]) delete next[k]; });
+      delete next.desc; /* legacy single description is migrated into descKo / descEn */
       works[i] = next;
     }
   } else {
-    works.unshift({ id, ...data });
+    const rec = { id, ...data };
+    ['frame','palette','descKo','descEn'].forEach(k => { if (!rec[k]) delete rec[k]; });
+    works.unshift(rec);
     editingId = id;
   }
   clearPending();
@@ -2173,8 +2317,14 @@ function serializeWork(w){
   const o = { id: w.id, type, title: w.title || '', ratio: w.ratio || (type === 'video' ? 'feature' : 'portrait') };
   if (w.media) o.media = w.media;
   if (w.poster) o.poster = w.poster;
+  if (w.frame) o.frame = String(w.frame).trim();
+  const pal = hexList(w);
+  if (pal.length) o.palette = pal.join(', ');
   const tools = toolsList(w);
   if (tools.length) o.tools = tools.join(', ');
+  if (w.desc) o.desc = String(w.desc).trim();
+  if (w.descKo) o.descKo = String(w.descKo).trim();
+  if (w.descEn) o.descEn = String(w.descEn).trim();
   return o;
 }
 
@@ -2300,11 +2450,16 @@ function setLang(next){
     if (!arr) return;
     Array.prototype.forEach.call(el.children, (li, i) => { if (arr[i] != null) li.textContent = arr[i]; });
   });
+  $$('[data-i18n-placeholder]').forEach(el => {
+    const k = el.dataset.i18nPlaceholder;
+    if (I18N[lang][k] !== undefined) el.placeholder = I18N[lang][k];
+  });
   $$('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
   renderAll();
   renderGh();
   paintPending();
   syncThumbs();
+  const sb = $('#lbSound'); if (sb && !sb.hidden) setSoundUI(sb.getAttribute('aria-pressed') === 'true');
   if ($('#admin').classList.contains('open')) renderAdminList();
 }
 
@@ -2411,6 +2566,19 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#lbPrev').addEventListener('click', ()=> stepLightbox(-1));
   $('#lbNext').addEventListener('click', ()=> stepLightbox(1));
   $('#lb').addEventListener('click', e => { if (e.target === $('#lb')) closeLightbox(); });
+  $('#lbSound').addEventListener('click', () => {
+    const v = $('#lbMedia').querySelector('video'); if (!v) return;
+    const turnOn = v.muted || v.volume === 0;
+    if (turnOn){ v.muted = false; v.volume = 1; }
+    else v.muted = true;
+    setSoundUI(!v.muted && v.volume > 0);
+    if (turnOn && v.paused){ const p = v.play(); if (p && p.catch) p.catch(()=>{}); }
+  });
+  $('#lbPalette').addEventListener('click', e => {
+    const sw = e.target.closest('.pal-sw'); if (!sw) return;
+    const hex = sw.dataset.hex || '';
+    copyText(hex).then(ok => { if (ok) toast(hex + ' ' + t('toast.copied')); });
+  });
 
   /* keyboard */
   document.addEventListener('keydown', e => {
