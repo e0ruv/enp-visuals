@@ -9,6 +9,7 @@
       "ratio": "feature",
       "media": "media/video-tragedy-my5k33ll.mov",
       "poster": "media/poster-tragedy-my5k29ym.jpeg",
+      "frame": "30fps",
       "tools": "Higgsfield, After Effects, Chatgpt",
       "genre": "Dark Fantasy, Tragic Romance",
       "format": "AI Visual Art",
@@ -37,7 +38,8 @@
       "title": "Grain & Light",
       "ratio": "portrait",
       "media": "media/grain.webm",
-      "poster": "media/poster-grain.svg"
+      "poster": "media/poster-grain.svg",
+      "frame": "30fps"
     },
     {
       "id": "w3",
@@ -45,7 +47,8 @@
       "title": "Seoul, 4AM",
       "ratio": "portrait",
       "media": "media/seoul.webm",
-      "poster": "media/poster-seoul.svg"
+      "poster": "media/poster-seoul.svg",
+      "frame": "30fps"
     },
     {
       "id": "w4",
