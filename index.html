@@ -504,6 +504,9 @@ ul{list-style:none; margin:0; padding:0}
 .admin-item.sel{background:rgba(255,255,255,.8); border-color:rgba(0,0,0,.07); box-shadow:0 1px 3px rgba(0,0,0,.06), inset 0 1px 0 rgba(255,255,255,.9)}
 .admin-item .th{width:54px; height:40px; border-radius:9px; background:var(--paper); overflow:hidden; flex:0 0 auto}
 .admin-item .th img, .admin-item .th video{width:100%; height:100%; object-fit:cover; pointer-events:none}
+/* a poster whose file is still being published by GitHub Pages sits behind the frame
+   placeholder instead of the browser's broken-image icon (the blue `?` on iOS) */
+img.img-wait{opacity:0}
 .admin-item .nm{font-size:13.5px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .admin-item .sub{margin-top:2px; font-size:11.5px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .admin-item .ty{font-size:11px; color:var(--ink-3); max-width:78px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -1028,12 +1031,23 @@ const STORE_KEY = 'enpvisuals.works.v1';
 /* set when the admin saved changes in this browser that have NOT reached data/works.json yet;
    while it is on, the remote file never overrides the local list */
 const DIRTY_KEY = 'enpvisuals.works.dirty.v1';
+/* when this browser last committed to data/works.json. GitHub Pages serves the new
+   build ~30–60 s later, so a reload right after a save still gets the previous
+   works.json — keep the local list for that brief window instead of rolling back */
+const LAST_PUSH_KEY = 'enpvisuals.last-push.v1';
+const PUSH_GRACE_MS = 120000;
 
 function isLocalDirty(){
   try { return localStorage.getItem(DIRTY_KEY) === '1'; } catch(e){ return false; }
 }
 function setLocalDirty(on){
   try { if (on) localStorage.setItem(DIRTY_KEY, '1'); else localStorage.removeItem(DIRTY_KEY); } catch(e){}
+}
+function justPushed(){
+  try { return Date.now() - Number(localStorage.getItem(LAST_PUSH_KEY) || 0) < PUSH_GRACE_MS; } catch(e){ return false; }
+}
+function markPushed(){
+  try { localStorage.setItem(LAST_PUSH_KEY, String(Date.now())); } catch(e){}
 }
 
 const DEFAULT_WORKS = [
@@ -1096,6 +1110,7 @@ const I18N = {
     'toast.imported':'작품 목록을 가져왔습니다', 'toast.badfile':'파일을 읽을 수 없습니다', 'toast.reset':'샘플로 되돌렸습니다',
     'toast.notitle':'제목을 먼저 입력하세요', 'toast.big':'영상은 95MB 이하만 올릴 수 있습니다',
     'toast.uploading':'파일 올리는 중…', 'toast.uploadfail':'업로드에 실패했습니다 — 다시 시도해 주세요',
+    'toast.imgtype':'이 기기에서 읽을 수 없는 사진 형식이에요 — JPEG나 PNG로 골라 주세요',
     'toast.pushed':'사이트에 커밋했습니다', 'toast.pushfail':'커밋에 실패했습니다 — GitHub 연결 설정을 확인하세요',
     'toast.ghon':'GitHub을 연결했습니다', 'toast.ghoff':'GitHub 연결을 해제했습니다 — 이제 이 기기에만 저장됩니다',
     'kind.video':'영상', 'kind.design':'디자인',
@@ -1159,6 +1174,7 @@ const I18N = {
     'toast.imported':'Works imported', 'toast.badfile':'Could not read that file', 'toast.reset':'Sample works restored',
     'toast.notitle':'Add a title first', 'toast.big':'Video must be under 95MB',
     'toast.uploading':'Uploading…', 'toast.uploadfail':'Upload failed — please try again',
+    'toast.imgtype':'This browser cannot read that photo format — pick a JPEG or PNG',
     'toast.pushed':'Committed to the site', 'toast.pushfail':'Commit failed — check the GitHub connection',
     'toast.ghon':'GitHub connected', 'toast.ghoff':'GitHub disconnected — saving on this device only',
     'kind.video':'Video', 'kind.design':'Design',
@@ -1263,7 +1279,7 @@ async function syncFromJson(){
     const remote = list.map(normalizeWork);
     let cached = null;
     try { cached = localStorage.getItem(STORE_KEY); } catch(e){}
-    if (isLocalDirty() && cached && works.length){
+    if ((isLocalDirty() || justPushed()) && cached && works.length){
       if (backfillFromRemote(works, remote)){   /* keeps the dirty flag */
         persist(); renderAll();
         if ($('#admin').classList.contains('open')) renderAdminList();
@@ -1358,6 +1374,133 @@ function autoPosterOf(w){
 }
 function posterSrcOf(w){ return posterOf(w) || autoPosterOf(w); }
 
+/* ---- freshly uploaded thumbnails: local preview + retry ---------------------------
+   A save commits to GitHub at once, but GitHub Pages only serves the new build
+   ~30–60 s later. An <img> that asks for media/<new file> in that window gets a 404
+   and the browser keeps the broken-image icon (the blue `?` on iOS Safari) even
+   after the file is live. To keep that icon from ever appearing:
+   • a poster we just uploaded is remembered locally (blob: URL for this page + a
+     tiny data: URL in sessionStorage for reloads) and shown in place of the remote
+     path until the real URL answers;
+   • every poster <img data-poster="…"> that fails to load is hidden behind its frame
+     placeholder and retried with a cache-busting query (3 s → 40 s backoff, about
+     2.5 min in total). Once Pages has built, the retry lands and the real file wins. */
+const POSTER_PREVIEW_KEY = 'enpvisuals.poster-previews.v1';
+const POSTER_RETRY_MS = [3000, 4000, 5000, 7000, 9000, 12000, 15000, 20000, 30000, 40000];
+const posterPreviewLocal = new Map();   /* remote path -> blob: URL made from the uploaded file */
+const posterPreviewSmall = loadSmallPosterPreviews();   /* remote path -> { url, at } small data: URL */
+const posterRetryState = new WeakMap(); /* <img> -> { tries, timer } */
+
+function loadSmallPosterPreviews(){
+  const out = new Map();
+  try {
+    const o = JSON.parse(sessionStorage.getItem(POSTER_PREVIEW_KEY) || '{}');
+    Object.keys(o || {}).forEach(k => {
+      const v = o[k];
+      if (v && typeof v.url === 'string' && v.url.indexOf('data:image/') === 0) out.set(k, v);
+    });
+  } catch(e){}
+  return out;
+}
+function saveSmallPosterPreviews(){
+  try {
+    const now = Date.now(), items = [];
+    posterPreviewSmall.forEach((v, k) => { if (v && v.url && now - (v.at || 0) < 60 * 60 * 1000) items.push([k, v]); });
+    items.sort((a, b) => a[1].at - b[1].at);
+    while (items.length > 8){ const [k] = items.shift(); posterPreviewSmall.delete(k); }
+    const o = {}; items.forEach(([k, v]) => { o[k] = v; });
+    sessionStorage.setItem(POSTER_PREVIEW_KEY, JSON.stringify(o));
+  } catch(e){}
+}
+function posterPreviewOf(path){
+  if (!path) return '';
+  const blob = posterPreviewLocal.get(path);
+  if (blob) return blob;
+  const s = posterPreviewSmall.get(path);
+  return (s && s.url && Date.now() - (s.at || 0) < 60 * 60 * 1000) ? s.url : '';
+}
+function posterImgSrc(path){ return posterPreviewOf(path) || path; }
+function posterImgTag(path, cls, alt){
+  return `<img class="${cls}" src="${esc(posterImgSrc(path))}" data-poster="${esc(path)}" alt="${esc(alt || '')}">`;
+}
+function smallPosterDataUrl(file){
+  return new Promise(resolve => {
+    try {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const max = 420;
+          const w0 = img.naturalWidth || max, h0 = img.naturalHeight || max;
+          const s = Math.min(1, max / Math.max(w0, h0));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(w0 * s)); c.height = Math.max(1, Math.round(h0 * s));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          resolve(c.toDataURL('image/jpeg', 0.78));
+        } catch(e){ URL.revokeObjectURL(url); resolve(''); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(''); };
+      img.src = url;
+    } catch(e){ resolve(''); }
+  });
+}
+async function rememberPosterPreview(remotePath, file){
+  if (!remotePath || !file || /^data:/i.test(remotePath)) return;
+  try { posterPreviewLocal.set(remotePath, URL.createObjectURL(file)); } catch(e){}
+  const small = await smallPosterDataUrl(file);
+  if (small){ posterPreviewSmall.set(remotePath, { url: small, at: Date.now() }); saveSmallPosterPreviews(); }
+}
+/* capture-phase listeners: `error` / `load` do not bubble, but they do reach document */
+document.addEventListener('error', e => {
+  const el = e.target;
+  if (el && el.tagName === 'IMG' && el.dataset && el.dataset.poster) posterImgFailed(el);
+}, true);
+document.addEventListener('load', e => {
+  const el = e.target;
+  if (el && el.tagName === 'IMG' && el.dataset && el.dataset.poster) posterImgLoaded(el);
+}, true);
+function posterRetryLater(el, remote, st){
+  if (st.timer || st.tries >= POSTER_RETRY_MS.length) return;
+  st.timer = setTimeout(() => {
+    st.timer = 0;
+    if (!el.isConnected){ posterRetryState.delete(el); return; }
+    st.tries++;
+    el.src = remote + (remote.indexOf('?') >= 0 ? '&' : '?') + '_r=' + Date.now();
+  }, POSTER_RETRY_MS[st.tries]);
+}
+function posterImgFailed(el){
+  const remote = el.dataset.poster;
+  if (!remote || /^data:/i.test(remote)) return;
+  const st = posterRetryState.get(el) || { tries: 0, timer: 0 };
+  posterRetryState.set(el, st);
+  const local = posterPreviewOf(remote);
+  if (local){
+    /* show the picture that was just uploaded while Pages is still building */
+    el.classList.remove('img-wait');
+    if (el.getAttribute('src') !== local) el.src = local;
+  } else {
+    el.classList.add('img-wait');
+  }
+  posterRetryLater(el, remote, st);
+}
+function posterImgLoaded(el){
+  const remote = el.dataset.poster;
+  if (!remote) return;
+  if ((el.getAttribute('src') || '') === posterPreviewOf(remote)){
+    /* the local preview loaded — keep probing so the real file takes over once Pages has built */
+    const st = posterRetryState.get(el) || { tries: 0, timer: 0 };
+    posterRetryState.set(el, st);
+    posterRetryLater(el, remote, st);
+    return;
+  }
+  const st = posterRetryState.get(el);
+  if (st && st.timer){ clearTimeout(st.timer); st.timer = 0; }
+  posterRetryState.delete(el);
+  el.classList.remove('img-wait');
+  if (posterPreviewSmall.delete(remote)) saveSmallPosterPreviews();   /* the real file answers now */
+}
+
 /* A video work without a thumbnail still shows its own frame on cards, tabs and
    the admin list: a paused muted <video> at ~0.5s (the #t=0.5 fragment helps too). */
 function bindFallbackFrames(scope){
@@ -1383,7 +1526,7 @@ function filmCard(w, i){
   const tText = toolsList(w).join(' · ');
   return `<article class="film ${wide ? 'film-wide' : 'film-card'} reveal" style="--rd:${wide ? 0 : 90 + (i-1)*80}ms" tabindex="0" role="button" aria-label="Open ${esc(w.title)}" data-id="${esc(w.id)}" data-kind="video">
       <div class="film-frame">
-        ${img ? `<img class="poster" src="${esc(img)}" alt="${esc(w.title)}">`
+        ${img ? posterImgTag(img, 'poster', w.title)
           : direct ? `<video class="poster poster-fallback" muted playsinline preload="metadata" src="${esc(direct)}#t=0.5" aria-hidden="true" tabindex="-1"></video>` : ''}
         ${direct ? `<video class="hover-video" muted loop playsinline preload="none" src="${esc(direct)}" aria-hidden="true" tabindex="-1"></video>` : ''}
         <div class="scrim"></div>
@@ -1420,7 +1563,7 @@ function stillCard(w, i){
   const shape = STILL_SHAPES[i] || 's-extra';
   const rd = Math.min(i, 6) * 70;
   return `<article class="still ${shape} reveal" style="--rd:${rd}ms" tabindex="0" role="button" aria-label="Open ${esc(w.title)}" data-id="${esc(w.id)}" data-kind="design">
-      ${img ? `<img class="s-img" src="${esc(img)}" alt="${esc(w.title)}">`
+      ${img ? posterImgTag(img, 's-img', w.title)
         : direct ? `<video class="s-img poster-fallback" muted playsinline preload="metadata" src="${esc(direct)}#t=0.5" aria-hidden="true" tabindex="-1"></video>` : ''}
       <div class="scrim"></div>
       <div class="frame-top">
@@ -1457,13 +1600,13 @@ function renderReel(videos){
   const pR = posterSrcOf(videos[2] || videos[videos.length - 1]);
   if (peekLWrap) peekLWrap.hidden = !pL;
   if (peekRWrap) peekRWrap.hidden = !pR;
-  if (peekL && pL) peekL.src = pL;
-  if (peekR && pR) peekR.src = pR;
+  if (peekL && pL){ peekL.dataset.poster = pL; peekL.src = posterImgSrc(pL); }
+  if (peekR && pR){ peekR.dataset.poster = pR; peekR.src = posterImgSrc(pR); }
   tabsEl.innerHTML = videos.map((w, i) => {
     const p = posterSrcOf(w), d = directMediaOf(w);
     return `
       <button class="reel-tab${i === 0 ? ' is-active' : ''}" type="button" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" data-reel="${esc(w.id)}">
-        <span class="rt-thumb">${p ? `<img src="${esc(p)}" alt="">` : d ? `<video muted playsinline preload="metadata" src="${esc(d)}#t=0.5" aria-hidden="true" tabindex="-1"></video>` : ''}</span>
+        <span class="rt-thumb">${p ? `<img src="${esc(posterImgSrc(p))}" data-poster="${esc(p)}" alt="">` : d ? `<video muted playsinline preload="metadata" src="${esc(d)}#t=0.5" aria-hidden="true" tabindex="-1"></video>` : ''}</span>
         <span class="rt-text"><b>${esc(w.title)}</b></span>
       </button>`;
   }).join('');
@@ -1572,7 +1715,7 @@ function setReel(id){
   if (currentReel !== id || (rv.getAttribute('src') || '') !== wantSrc || (rv.getAttribute('poster') || '') !== wantPoster){
     currentReel = id;
     try { rv.pause(); } catch(e){}
-    if (wantPoster) rv.setAttribute('poster', wantPoster);
+    if (wantPoster) rv.setAttribute('poster', posterImgSrc(wantPoster));
     else rv.removeAttribute('poster');
     /* an embedded (YouTube / Streamable / Vimeo) work cannot feed a <video> element:
        the featured stage shows its poster and the play button opens the lightbox */
@@ -1731,14 +1874,15 @@ function paintLightbox(dir){
       const v = document.createElement('video');
       v.src = e.src; v.controls = true; v.autoplay = true; v.muted = false; v.defaultMuted = false; v.volume = 1; v.loop = true; v.playsInline = true;
       v.setAttribute('playsinline', ''); v.preload = 'auto';
-      if (posterOf(w)) v.poster = posterOf(w);
+      if (posterOf(w)) v.poster = posterImgSrc(posterOf(w));
       v.addEventListener('volumechange', () => { if (v === media.querySelector('video')) setSoundUI(!v.muted && v.volume > 0); });
       media.appendChild(v);
       startLightboxVideo(v);
     }
   } else if (posterOf(w)){
     const img = document.createElement('img');
-    img.src = posterOf(w); img.alt = w.title || '';
+    const p = posterOf(w);
+    img.dataset.poster = p; img.src = posterImgSrc(p); img.alt = w.title || '';
     media.appendChild(img);
   } else {
     const d = document.createElement('div');
@@ -1868,7 +2012,7 @@ function renderAdminList(){
     const p = posterSrcOf(w), d = directMediaOf(w);
     return `
     <div class="admin-item ${w.id===editingId?'sel':''}" data-id="${esc(w.id)}">
-      <div class="th">${p ? `<img src="${esc(p)}" alt="">` : d ? `<video muted playsinline preload="metadata" src="${esc(d)}#t=0.5" aria-hidden="true" tabindex="-1"></video>` : ''}</div>
+      <div class="th">${p ? posterImgTag(p, '', '') : d ? `<video muted playsinline preload="metadata" src="${esc(d)}#t=0.5" aria-hidden="true" tabindex="-1"></video>` : ''}</div>
       <div><div class="nm">${esc(w.title||'(untitled)')}</div><div class="sub">${esc(toolsText(w))}</div></div>
       <div class="ty">${esc(genreLabel(w))}</div>
       <div class="mv">
@@ -1995,8 +2139,11 @@ async function saveWork(){
     setAdminStatus(t('toast.uploading'), false);
     try {
       if (pending.poster){
-        data.poster = ghToken ? await ghUpload(pending.poster, 'poster', data.title)
-                              : await fileToDataUrl(await shrinkImage(pending.poster));
+        const posterFile = pending.poster;
+        data.poster = ghToken ? await ghUpload(posterFile, 'poster', data.title)
+                              : await fileToDataUrl(await shrinkImage(posterFile));
+        /* keep the chosen picture on screen while GitHub Pages builds the new file */
+        if (ghToken && data.poster && !/^data:/i.test(data.poster)) await rememberPosterPreview(data.poster, posterFile);
       }
       if (pending.media){
         const file = pending.media;
@@ -2030,6 +2177,12 @@ async function saveWork(){
     editingId = id;
   }
   clearPending();
+  /* keep the URL fields in step with what was just saved — otherwise the next save
+     of this work would re-read the previous poster/media path from the form and
+     quietly undo the upload */
+  const pfEl = $('#fPoster'), mfEl = $('#fMedia');
+  if (pfEl) pfEl.value = data.poster || '';
+  if (mfEl) mfEl.value = data.media || '';
   persist('edit');
   renderAdminList();
   renderAll();
@@ -2358,9 +2511,15 @@ function extOfFile(file){
 /* Images straight from a phone are often 4–8MB; a poster does not need that.
    Anything under 900KB passes through, larger photos are re-encoded to fit. */
 function shrinkImage(file, maxDim = 2400, quality = 0.85){
-  return new Promise((resolve)=>{
-    if (!/^image\//.test(file.type || '') || /svg|gif/i.test(file.type || '')) return resolve(file);
-    if (file.size < 900 * 1024) return resolve(file);
+  return new Promise((resolve, reject)=>{
+    const type = file.type || '';
+    if (!/^image\//.test(type) || /svg|gif/i.test(type)) return resolve(file);
+    /* JPEG/PNG/WebP/AVIF under 900KB pass through untouched. Anything bigger is
+       scaled/re-encoded, and formats browsers cannot all display (HEIC/HEIF from an
+       iPhone camera) are always drawn to a canvas and saved as JPEG — otherwise the
+       uploaded .heic would show `?` in any browser that cannot decode it. */
+    const webSafe = /^image\/(jpe?g|png|webp|avif)$/i.test(type);
+    if (webSafe && file.size < 900 * 1024) return resolve(file);
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = ()=>{
@@ -2371,7 +2530,7 @@ function shrinkImage(file, maxDim = 2400, quality = 0.85){
         const c = document.createElement('canvas');
         c.width = w; c.height = h;
         c.getContext('2d').drawImage(img, 0, 0, w, h);
-        const png = /png/i.test(file.type || '');
+        const png = webSafe && /png/i.test(type);
         c.toBlob(b=>{
           URL.revokeObjectURL(url);
           if (!b){ resolve(file); return; }
@@ -2380,7 +2539,7 @@ function shrinkImage(file, maxDim = 2400, quality = 0.85){
         }, png ? 'image/png' : 'image/jpeg', quality);
       } catch(e){ URL.revokeObjectURL(url); resolve(file); }
     };
-    img.onerror = ()=>{ URL.revokeObjectURL(url); resolve(file); };   /* HEIC on a browser that cannot decode it */
+    img.onerror = ()=>{ URL.revokeObjectURL(url); if (!webSafe) reject(new Error(t('toast.imgtype'))); else resolve(file); };
     img.src = url;
   });
 }
@@ -2620,6 +2779,7 @@ async function publishWorks(reason){
     };
     const json = JSON.stringify(payload, null, 2) + '\n';
     await ghPut('data/works.json', b64FromUtf8(json), 'enp visuals: ' + (reason || 'save') + ' (' + works.length + ' works)');
+    markPushed();
     persist('synced');   /* the pushed file matches this browser now */
     setGh('ok');
     setAdminStatus(t('toast.pushed'), false);
