@@ -5,10 +5,11 @@
     {
       "id": "w1",
       "type": "video",
-      "title": "Nocturne",
+      "title": "tragedy",
       "ratio": "feature",
-      "media": "media/nocturne.webm",
-      "poster": "media/poster-nocturne.svg"
+      "media": "media/video-tragedy-my5k2bzl.mov",
+      "poster": "media/poster-tragedy-my5k29ym.jpeg",
+      "tools": "Higgsfield, After Effects, Chatgpt"
     },
     {
       "id": "w2",
