@@ -17,6 +17,21 @@
       "descEn": "A dark fantasy visual piece exploring the forbidden love between an angel and a demon.\n\nThrough contrasting imagery of light and darkness, violent storms and burning flames, the film explores love in defiance of fate. Two feathers remain after their destruction, symbolizing a bond that transcends existence."
     },
     {
+      "id": "w8",
+      "type": "video",
+      "title": "Just a Dream",
+      "ratio": "feature",
+      "media": "media/video-just-a-dream.mov",
+      "poster": "media/poster-just-a-dream.jpg",
+      "frame": "20fps",
+      "palette": "#06100F, #101817, #212722, #4A4439",
+      "genre": "City Solitude, Melancholy",
+      "format": "AI Visual Film",
+      "duration": "26s",
+      "descKo": "비 오는 밤, 도쿄 교차로의 정적과 네온 빛 반사 속에 스쳐 가는 짧은 꿈의 조각을 담은 AI 비주얼 필름.",
+      "descEn": "An AI visual film capturing a fleeting dream amid the stillness, rain-soaked streets, and neon reflections of a Tokyo crossing at night."
+    },
+    {
       "id": "w2",
       "type": "video",
       "title": "Grain & Light",

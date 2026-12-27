@@ -1940,8 +1940,9 @@ async function saveWork(){
       }
     } catch(err){
       setBusy(false);
-      setAdminStatus((err && err.message) || t('toast.uploadfail'), true);
-      toast(t('toast.uploadfail'));
+      const why = (err && err.message) ? String(err.message) : '';
+      setAdminStatus(why || t('toast.uploadfail'), true);
+      toast(why ? t('toast.uploadfail') + ' · ' + why : t('toast.uploadfail'), why ? 4500 : 2200);
       return;
     }
   }
@@ -2379,7 +2380,7 @@ function ghHeaders(){
 async function ghSha(path){
   const res = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${path}?ref=${GH_BRANCH}`, { headers: ghHeaders(), cache:'no-store' });
   if (res.status === 404) return null;
-  if (res.status === 401 || res.status === 403) throw new Error(t('gh.errAuth'));
+  if (res.status === 401 || res.status === 403) throw new Error(t('gh.errAuth') + ' (HTTP ' + res.status + ')');
   if (!res.ok) throw new Error('GET ' + path + ' · HTTP ' + res.status);
   const j = await res.json().catch(()=>null);
   return j && j.sha ? j.sha : null;
@@ -2398,7 +2399,7 @@ async function ghPut(path, b64, message, lookUp){
   });
   const j = await res.json().catch(()=>null);
   if (!res.ok){
-    if (res.status === 401 || res.status === 403) throw new Error(t('gh.errAuth'));
+    if (res.status === 401 || res.status === 403) throw new Error(t('gh.errAuth') + ' (HTTP ' + res.status + ')');
     throw new Error((j && j.message) || ('PUT ' + path + ' · HTTP ' + res.status));
   }
   return j;
@@ -2474,9 +2475,10 @@ async function publishWorks(reason){
     setAdminStatus(t('toast.pushed'), false);
     return true;
   } catch(err){
-    setGh('fail', (err && err.message) || t('gh.errAuth'));
-    setAdminStatus((err && err.message) || t('toast.pushfail'), true);
-    toast(t('toast.pushfail'));
+    const why = (err && err.message) ? String(err.message) : '';
+    setGh('fail', why || t('gh.errAuth'));
+    setAdminStatus(why || t('toast.pushfail'), true);
+    toast(why ? t('toast.pushfail') + ' · ' + why : t('toast.pushfail'), why ? 4500 : 2200);
     return false;
   } finally {
     ghBusy = false;
@@ -2533,12 +2535,12 @@ function setAdminStatus(msg, isErr){
   el.classList.toggle('err', !!isErr);
 }
 
-function toast(msg){
+function toast(msg, ms){
   const el = $('#toast');
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(()=> el.classList.remove('show'), 2200);
+  toast._t = setTimeout(()=> el.classList.remove('show'), ms || 2200);
 }
 
 /* ------------------------------------------------------------------ language */
