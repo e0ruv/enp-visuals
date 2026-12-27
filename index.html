@@ -527,6 +527,7 @@ ul{list-style:none; margin:0; padding:0}
 .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236e6e73' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat:no-repeat; background-position:right 14px center; padding-right:36px}
 .field input[type=file]{padding:8px; font-size:12px; color:var(--ink-2)}
+.field-hint{margin:-8px 0 14px; font-size:11.5px; line-height:1.55; color:var(--ink-3)}
 .admin-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; padding-top:18px; border-top:1px solid var(--line)}
 .admin-actions .btn{flex:0 0 auto; padding:10px 18px}
 .admin-note{margin-top:18px; padding:14px 16px; border-radius:14px; background:rgba(245,245,247,.8); font-size:12.5px; line-height:1.7; color:var(--ink-2)}
@@ -995,9 +996,10 @@ ul{list-style:none; margin:0; padding:0}
         <button class="mini-btn" type="button" id="posterExtractBtn" hidden>Extract from video</button>
       </div>
       <div class="field row2">
-        <div><label data-i18n="f.media">Video URL (mp4 / webm / YouTube / Vimeo)</label><input id="fMedia" type="text" placeholder="media/nocturne.webm"></div>
+        <div><label data-i18n="f.media">Video URL (mp4 / webm / YouTube / Streamable / Vimeo)</label><input id="fMedia" type="text" data-i18n-placeholder="f.media.ph" placeholder="media/nocturne.webm · https://youtu.be/… · https://streamable.com/…"></div>
         <div><label data-i18n="f.poster">Thumbnail / image URL</label><input id="fPoster" type="text" placeholder="media/poster-nocturne.svg"></div>
       </div>
+      <p class="field-hint" data-i18n="f.media.hint">Paste a YouTube (youtu.be · watch · shorts · embed) or Streamable link to play it inline. Leave the thumbnail empty to use the YouTube thumbnail automatically.</p>
       <div class="admin-actions">
         <button class="btn solid" type="button" id="fSave" data-i18n="admin.save">Save</button>
         <button class="btn" type="button" id="fNew" data-i18n="admin.add">New</button>
@@ -1076,7 +1078,9 @@ const I18N = {
     'admin.note':'GitHub을 연결하면 저장·삭제·순서 변경 때마다 <b>data/works.json</b>과 올린 파일이 저장소에 바로 커밋됩니다. 토큰이 없으면 이 브라우저에만 저장되니, <b>works.json</b>을 내려받아 <b>data/works.json</b>에 넣어 배포하세요.',
     'f.type':'종류 (Type)', 'f.title':'제목', 'f.tools':'제작 툴 / 프로그램 (Made with)',
     'f.genre':'장르 (Genre)', 'f.genre.ph':'예: Dark Fantasy, Tragic Romance', 'f.format':'포맷 (Format)', 'f.format.ph':'예: AI Visual Art', 'f.duration':'러닝타임 (Duration)', 'f.duration.ph':'예: 15s',
-    'f.media':'영상 URL (mp4 / webm / YouTube / Vimeo)', 'f.poster':'썸네일 · 이미지 URL', 'f.ratio':'카드 비율',
+    'f.media':'영상 URL (mp4 / webm / YouTube / Streamable / Vimeo)', 'f.media.ph':'media/nocturne.webm · https://youtu.be/… · https://streamable.com/…',
+    'f.media.hint':'YouTube(youtu.be · watch · shorts · embed)나 Streamable 링크를 넣으면 임베드로 바로 재생됩니다. 썸네일을 비우면 YouTube 썸네일을 자동으로 씁니다.',
+    'f.poster':'썸네일 · 이미지 URL', 'f.ratio':'카드 비율',
     'f.frame':'프레임 (fps)', 'f.frame.ph':'예: 24fps, 30fps, 60fps', 'f.palette':'색상코드 (HEX Palette)', 'f.palette.ph':'예: #16140E, #372C21, #976735, #E8C48A',
     'f.descKo':'작품 소개 (한글)', 'f.descKo.ph':'작품 소개나 기획 의도를 적어 주세요 (선택)', 'f.descEn':'작품 소개 (영문)', 'f.descEn.ph':'영문 소개를 적어 주세요 (선택)',
     'f.poster.pick':'썸네일 · 이미지 선택', 'f.poster.hint':'사진 보관함에서 고르기 · 큰 이미지는 자동으로 줄입니다 · 비우면 영상에서 자동 추출',
@@ -1086,6 +1090,7 @@ const I18N = {
     'f.auto.fail':'영상에서 썸네일을 자동으로 따지 못했습니다 — 직접 골라 주세요',
     'f.auto.btn':'영상에서 따기', 'f.auto.re':'다시 따기',
     'f.auto.tip':'썸네일을 비워 두면 영상에서 자동으로 대표 프레임을 따옵니다',
+    'f.auto.ytnote':'YouTube 썸네일을 자동으로 사용합니다',
     'facts.tools':'제작 툴',
     'toast.saved':'저장했습니다', 'toast.deleted':'삭제했습니다', 'toast.exported':'works.json 내려받기 완료', 'toast.copied':'복사했습니다',
     'toast.imported':'작품 목록을 가져왔습니다', 'toast.badfile':'파일을 읽을 수 없습니다', 'toast.reset':'샘플로 되돌렸습니다',
@@ -1136,7 +1141,9 @@ const I18N = {
     'admin.note':'With GitHub connected, Save / Delete / Reorder commits <b>data/works.json</b> and any uploaded file to the repository on its own. Without a token everything stays in this browser — export <b>works.json</b> and put it in <b>data/works.json</b> to publish by hand.',
     'f.type':'Type', 'f.title':'Title', 'f.tools':'Made with — tools / apps',
     'f.genre':'Genre', 'f.genre.ph':'e.g. Dark Fantasy, Tragic Romance', 'f.format':'Format', 'f.format.ph':'e.g. AI Visual Art', 'f.duration':'Duration', 'f.duration.ph':'e.g. 15s',
-    'f.media':'Video URL (mp4 / webm / YouTube / Vimeo)', 'f.poster':'Thumbnail / image URL', 'f.ratio':'Card shape',
+    'f.media':'Video URL (mp4 / webm / YouTube / Streamable / Vimeo)', 'f.media.ph':'media/nocturne.webm · https://youtu.be/… · https://streamable.com/…',
+    'f.media.hint':'Paste a YouTube (youtu.be · watch · shorts · embed) or Streamable link to play it inline. Leave the thumbnail empty to use the YouTube thumbnail automatically.',
+    'f.poster':'Thumbnail / image URL', 'f.ratio':'Card shape',
     'f.frame':'Frame rate (fps)', 'f.frame.ph':'e.g. 24fps, 30fps, 60fps', 'f.palette':'Color palette (HEX)', 'f.palette.ph':'e.g. #16140E, #372C21, #976735, #E8C48A',
     'f.descKo':'Description (Korean)', 'f.descKo.ph':'Describe the work in Korean (optional)', 'f.descEn':'Description (English)', 'f.descEn.ph':'Describe the work or the idea behind it (optional)',
     'f.poster.pick':'Thumbnail · image', 'f.poster.hint':'From your photo library — large images are resized automatically · leave empty to auto-extract',
@@ -1146,6 +1153,7 @@ const I18N = {
     'f.auto.fail':'Could not extract a thumbnail from this video — pick one manually',
     'f.auto.btn':'Extract from video', 'f.auto.re':'Extract again',
     'f.auto.tip':'Leave the thumbnail empty and a representative frame is pulled from the video automatically',
+    'f.auto.ytnote':'Using the YouTube thumbnail automatically',
     'facts.tools':'Made with',
     'toast.saved':'Saved', 'toast.deleted':'Deleted', 'toast.exported':'works.json exported', 'toast.copied':'Copied',
     'toast.imported':'Works imported', 'toast.badfile':'Could not read that file', 'toast.reset':'Sample works restored',
@@ -1319,6 +1327,37 @@ function directMediaOf(w){
   return (m && embedFor(m).type === 'video') ? m : '';
 }
 
+/* YouTube video id from youtu.be / watch?v= (any query order) / shorts / embed / youtube-nocookie embed.
+   Only a strict 11-character id is accepted; every other URL returns null. */
+function ytId(url){
+  const raw = String(url || '').trim();
+  if (!raw) return null;
+  let u;
+  try { u = new URL(raw); } catch(e){ return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  const host = u.hostname.toLowerCase().replace(/^(?:www|m|music)\./, '');
+  if (host !== 'youtu.be' && host !== 'youtube.com' && host !== 'youtube-nocookie.com') return null;
+  const parts = u.pathname.split('/').filter(Boolean);
+  let id = '';
+  if (host === 'youtu.be') id = parts[0] || '';
+  else if (parts[0] === 'watch') id = u.searchParams.get('v') || '';
+  else if (parts[0] === 'shorts' || parts[0] === 'embed' || parts[0] === 'live') id = parts[1] || '';
+  return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
+/* Streamable video id from https://streamable.com/<id> or https://streamable.com/e/<id> */
+function streamableId(url){
+  const m = String(url || '').trim().match(/^https?:\/\/(?:www\.)?streamable\.com\/(?:e\/)?([a-zA-Z0-9]+)/i);
+  return m ? m[1] : null;
+}
+
+/* automatic poster for a YouTube work whose own thumbnail is empty */
+function autoPosterOf(w){
+  const id = ytId(w ? mediaOf(w) : '');
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
+}
+function posterSrcOf(w){ return posterOf(w) || autoPosterOf(w); }
+
 /* A video work without a thumbnail still shows its own frame on cards, tabs and
    the admin list: a paused muted <video> at ~0.5s (the #t=0.5 fragment helps too). */
 function bindFallbackFrames(scope){
@@ -1339,7 +1378,7 @@ function bindFallbackFrames(scope){
 
 function filmCard(w, i){
   const wide = i === 0;
-  const img = posterOf(w);
+  const img = posterSrcOf(w);
   const direct = directMediaOf(w);
   const tText = toolsList(w).join(' · ');
   return `<article class="film ${wide ? 'film-wide' : 'film-card'} reveal" style="--rd:${wide ? 0 : 90 + (i-1)*80}ms" tabindex="0" role="button" aria-label="Open ${esc(w.title)}" data-id="${esc(w.id)}" data-kind="video">
@@ -1375,7 +1414,7 @@ function renderMotion(videos){
 
 const STILL_SHAPES = ['s-bloom', 's-concrete', 's-bluehour', 's-chrome'];
 function stillCard(w, i){
-  const img = posterOf(w);
+  const img = posterSrcOf(w);
   const direct = directMediaOf(w);
   const tText = toolsList(w).join(' · ');
   const shape = STILL_SHAPES[i] || 's-extra';
@@ -1414,14 +1453,14 @@ function renderReel(videos){
   stage.hidden = false; tabsEl.hidden = false;
   const peekLWrap = $('#peekL'), peekRWrap = $('#peekR');
   const peekL = $('#peekL img'), peekR = $('#peekR img');
-  const pL = posterOf(videos[1] || videos[0]);
-  const pR = posterOf(videos[2] || videos[videos.length - 1]);
+  const pL = posterSrcOf(videos[1] || videos[0]);
+  const pR = posterSrcOf(videos[2] || videos[videos.length - 1]);
   if (peekLWrap) peekLWrap.hidden = !pL;
   if (peekRWrap) peekRWrap.hidden = !pR;
   if (peekL && pL) peekL.src = pL;
   if (peekR && pR) peekR.src = pR;
   tabsEl.innerHTML = videos.map((w, i) => {
-    const p = posterOf(w), d = directMediaOf(w);
+    const p = posterSrcOf(w), d = directMediaOf(w);
     return `
       <button class="reel-tab${i === 0 ? ' is-active' : ''}" type="button" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" data-reel="${esc(w.id)}">
         <span class="rt-thumb">${p ? `<img src="${esc(p)}" alt="">` : d ? `<video muted playsinline preload="metadata" src="${esc(d)}#t=0.5" aria-hidden="true" tabindex="-1"></video>` : ''}</span>
@@ -1524,14 +1563,20 @@ function setReel(id){
   if (!w || typeKey(w) !== 'video') return;
   const rv = $('#reelVideo');
   if (!rv) return;
+  const m = mediaOf(w);
+  const embed = !!m && embedFor(m).type === 'iframe';
   if (currentReel !== id){
     currentReel = id;
     try { rv.pause(); } catch(e){}
-    if (posterOf(w)) rv.setAttribute('poster', posterOf(w));
+    const poster = posterSrcOf(w);
+    if (poster) rv.setAttribute('poster', poster);
     else rv.removeAttribute('poster');
-    if (mediaOf(w)) rv.setAttribute('src', mediaOf(w));
+    /* an embedded (YouTube / Streamable / Vimeo) work cannot feed a <video> element:
+       the featured stage shows its poster and the play button opens the lightbox */
+    if (embed || !m) rv.removeAttribute('src');
+    else rv.setAttribute('src', m);
     try { rv.load(); } catch(e){}
-    const p = rv.play(); if (p && p.catch) p.catch(()=>{});
+    if (!embed && m){ const p = rv.play(); if (p && p.catch) p.catch(()=>{}); }
     const prog = $('#reelProg'); if (prog) prog.style.width = '0%';
   }
   const title = $('#reelTitle');
@@ -1577,11 +1622,18 @@ function applyFilter(kind, scroll){
 
 /* ------------------------------------------------------------------ lightbox */
 function embedFor(url){
-  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{6,})/);
-  if (yt) return {type:'iframe', src:`https://www.youtube.com/embed/${yt[1]}?rel=0&modestbranding=1&playsinline=1`};
-  const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  if (vm) return {type:'iframe', src:`https://player.vimeo.com/video/${vm[1]}?title=0&byline=0`};
-  return {type:'video', src:url};
+  const raw = String(url || '').trim();
+  const yid = ytId(raw);
+  if (yid) return { type:'iframe', provider:'youtube', id:yid,
+    src:`https://www.youtube-nocookie.com/embed/${yid}?autoplay=1&rel=0&modestbranding=1&playsinline=1`,
+    allow:'autoplay; encrypted-media; picture-in-picture; fullscreen' };
+  const sid = streamableId(raw);
+  if (sid) return { type:'iframe', provider:'streamable', id:sid,
+    src:`https://streamable.com/e/${sid}?autoplay=1&loop=0`,
+    allow:'autoplay; fullscreen' };
+  const vm = raw.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vm) return { type:'iframe', provider:'vimeo', src:`https://player.vimeo.com/video/${vm[1]}?title=0&byline=0`, allow:'autoplay; fullscreen; picture-in-picture' };
+  return {type:'video', src:raw};
 }
 
 function currentVisible(){
@@ -1655,14 +1707,22 @@ function paintLightbox(dir){
   if (!w) return;
   const media = $('#lbMedia');
   media.querySelectorAll('video').forEach(el => { try { el.pause(); el.removeAttribute('src'); el.load(); } catch(e){} });
+  /* stop any embedded player from before (YouTube / Streamable) before swapping works */
+  media.querySelectorAll('iframe').forEach(el => { try { el.src = 'about:blank'; el.removeAttribute('src'); } catch(e){} });
   media.innerHTML = '';
   setSoundUI(null);
   const url = mediaOf(w);
   if (typeKey(w) === 'video' && url){
     const e = embedFor(url);
     if (e.type === 'iframe'){
+      /* YouTube and Streamable bring their own controls, so #lbSound stays hidden (setSoundUI(null) above) */
       const f = document.createElement('iframe');
-      f.src = e.src; f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true;
+      f.src = e.src;
+      f.allow = e.allow || 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.setAttribute('allowfullscreen', '');
+      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      f.title = w.title || 'Video';
+      if (e.provider) f.dataset.provider = e.provider;
       media.appendChild(f);
     } else {
       const v = document.createElement('video');
@@ -1741,7 +1801,9 @@ function paintLightbox(dir){
 
 function closeLightbox(){
   const media = $('#lbMedia');
-  media.querySelectorAll('video').forEach(v => v.pause());
+  media.querySelectorAll('video').forEach(v => { try { v.pause(); } catch(e){} });
+  /* blank the embedded player right away so its audio cannot keep playing while the viewer fades out */
+  media.querySelectorAll('iframe').forEach(f => { try { f.src = 'about:blank'; f.removeAttribute('src'); } catch(e){} });
   $('#lb').classList.remove('open');
   document.body.classList.remove('locked');
   setTimeout(() => {
@@ -1800,7 +1862,7 @@ function closeAdmin(){
 function renderAdminList(){
   const list = $('#adminList');
   list.innerHTML = works.map((w,i)=>{
-    const p = posterOf(w), d = directMediaOf(w);
+    const p = posterSrcOf(w), d = directMediaOf(w);
     return `
     <div class="admin-item ${w.id===editingId?'sel':''}" data-id="${esc(w.id)}">
       <div class="th">${p ? `<img src="${esc(p)}" alt="">` : d ? `<video muted playsinline preload="metadata" src="${esc(d)}#t=0.5" aria-hidden="true" tabindex="-1"></video>` : ''}</div>
@@ -2071,8 +2133,19 @@ function paintPending(){
       if (note) note.textContent = pending.posterAuto ? t('f.auto.note') : t('f.preview');
     } else {
       if (thumb.dataset.url){ URL.revokeObjectURL(thumb.dataset.url); delete thumb.dataset.url; }
-      thumb.removeAttribute('src');
-      box.hidden = true;
+      const typedPoster = $('#fPoster') ? $('#fPoster').value.trim() : '';
+      const typedMedia = (!pending.media && $('#fMedia')) ? $('#fMedia').value.trim() : '';
+      const ytPoster = (!pending.poster && !typedPoster && typedMedia) ? autoPosterOf({ media: typedMedia }) : '';
+      if (ytPoster){
+        /* a YouTube link with no thumbnail yet — show the automatic poster right in the manager */
+        thumb.src = ytPoster;
+        box.hidden = false;
+        if (note) note.textContent = t('f.auto.ytnote');
+      } else {
+        thumb.removeAttribute('src');
+        box.hidden = true;
+        if (note) note.textContent = '';
+      }
     }
   }
 
@@ -2316,6 +2389,10 @@ function shrinkImage(file, maxDim = 2400, quality = 0.85){
    data/works.json through the Contents API. */
 const GH_REPO = 'e0ruv/enp-visuals';
 const GH_BRANCH = 'main';
+/* big videos are meant to become assets of this fixed release (direct <video> link) */
+const GH_RELEASE_TAG = 'media';
+const GH_RELEASE_NAME = 'Media Assets';
+const GH_RELEASE_MIN = 18 * 1024 * 1024;
 const GH_KEY = 'enpvisuals.gh.v1';
 let ghToken = '';
 let ghMeta = null;
@@ -2405,12 +2482,82 @@ async function ghPut(path, b64, message, lookUp){
   return j;
 }
 
+/* ---- GitHub Releases asset route (for big videos) ----
+   Contents API PUT is capped around 100MB per file, so large videos are sent to a
+   release with the fixed tag `media`; its browser_download_url
+   (https://github.com/e0ruv/enp-visuals/releases/download/media/<name>) is stored as
+   the work's media and plays as a plain <video> source (no logos, no recompression).
+   uploads.github.com sends no CORS headers, so when the browser blocks it this
+   throws and ghUpload falls back to media/ + Contents API. */
+async function ensureMediaRelease(){
+  const api = `https://api.github.com/repos/${GH_REPO}/releases`;
+  let res = await fetch(`${api}/tags/${GH_RELEASE_TAG}`, { headers: ghHeaders(), cache:'no-store' });
+  if (res.status === 404){
+    res = await fetch(api, {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders()),
+      body: JSON.stringify({ tag_name: GH_RELEASE_TAG, name: GH_RELEASE_NAME, draft: false, prerelease: false })
+    });
+  }
+  if (!res.ok){
+    if (res.status === 401 || res.status === 403) throw new Error(t('gh.errAuth') + ' (HTTP ' + res.status + ')');
+    throw new Error('release ' + GH_RELEASE_TAG + ' · HTTP ' + res.status);
+  }
+  const rel = await res.json();
+  if (!rel || !rel.upload_url) throw new Error('release upload_url missing');
+  return rel;
+}
+
+async function ghReleaseUpload(rel, file, name){
+  const base = String(rel.upload_url).replace(/\{\?[^}]*\}$/, '');
+  const res = await fetch(`${base}?name=${encodeURIComponent(name)}`, {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + ghToken,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'Content-Type': file.type || 'application/octet-stream'
+    },
+    body: file
+  });
+  if (!res.ok){
+    const j = await res.json().catch(()=>null);
+    throw new Error((j && j.message) || ('asset upload · HTTP ' + res.status));
+  }
+  const asset = await res.json();
+  if (!asset || !asset.browser_download_url) throw new Error('asset url missing');
+  return asset.browser_download_url;
+}
+
 async function ghUpload(file, kind, title){
   const f = kind === 'poster' ? await shrinkImage(file) : file;
   const name = `${kind}-${slugify(title)}-${Date.now().toString(36)}.${extOfFile(f)}`;
-  const bytes = new Uint8Array(await f.arrayBuffer());
-  await ghPut('media/' + name, b64FromBytes(bytes), `enp visuals: ${kind} — ${title || name}`, false);
-  return 'media/' + name;
+  let releaseTried = false;
+  const tryRelease = async () => {
+    releaseTried = true;
+    try {
+      const rel = await ensureMediaRelease();
+      return await ghReleaseUpload(rel, f, name);
+    } catch(err){ return ''; }
+  };
+  /* large video -> Release asset first; if the browser blocks uploads.github.com (CORS)
+     or the release route fails for any reason, the normal media/ Contents upload below runs */
+  if (kind === 'video' && f.size >= GH_RELEASE_MIN){
+    const url = await tryRelease();
+    if (url) return url;
+  }
+  try {
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    await ghPut('media/' + name, b64FromBytes(bytes), `enp visuals: ${kind} — ${title || name}`, false);
+    return 'media/' + name;
+  } catch(err){
+    /* the Contents PUT refused it (e.g. too large) — one more try as a Release asset */
+    if (kind === 'video' && !releaseTried){
+      const url = await tryRelease();
+      if (url) return url;
+    }
+    throw err;
+  }
 }
 
 function serializeWork(w){
@@ -2636,6 +2783,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if (reelPlay) reelPlay.addEventListener('click', () => {
     if (!reelVideo) return;
+    const cur = currentReel ? workById(currentReel) : null;
+    if (cur && mediaOf(cur) && embedFor(mediaOf(cur)).type === 'iframe'){
+      if (filter === 'design') applyFilter('all', false);
+      openLightbox(cur.id);
+      return;
+    }
     if (reelVideo.paused){ const p = reelVideo.play(); if (p && p.catch) p.catch(()=>{}); }
     else reelVideo.pause();
   });
