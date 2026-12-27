@@ -402,6 +402,10 @@ ul{list-style:none; margin:0; padding:0}
 .lb-frame-val{display:inline-flex; align-self:flex-start; align-items:center; max-width:100%; padding:6px 12px; border-radius:999px; font-size:12.5px; font-weight:500; letter-spacing:-.005em; color:#F5F5F7; line-height:1.15; overflow-wrap:anywhere;
   background-color:rgba(255,255,255,.10); background-image:linear-gradient(135deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.03) 48%, rgba(255,255,255,.10) 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(0,0,0,.22), 0 0 0 .5px rgba(255,255,255,.18), 0 4px 12px rgba(0,0,0,.2)}
+.lb-facts{display:flex; flex-direction:column; margin-top:4px; border-top:1px solid rgba(255,255,255,.12)}
+.lb-fact{display:flex; align-items:baseline; justify-content:space-between; gap:18px; padding:9px 2px; border-bottom:1px solid rgba(255,255,255,.12)}
+.lb-fact-label{flex:none; font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:#86868B}
+.lb-fact-val{min-width:0; font-size:13px; font-weight:500; letter-spacing:-.005em; line-height:1.35; color:#F5F5F7; text-align:right; overflow-wrap:anywhere}
 .lb-palette{display:flex; gap:4px; height:22px; margin-top:2px}
 .pal-sw{flex:1 1 0; min-width:22px; height:100%; padding:0; border:0; border-radius:6px; cursor:pointer;
   box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28), inset 0 1px 0 rgba(255,255,255,.16), 0 2px 6px rgba(0,0,0,.25);
@@ -502,7 +506,7 @@ ul{list-style:none; margin:0; padding:0}
 .admin-item .th img, .admin-item .th video{width:100%; height:100%; object-fit:cover; pointer-events:none}
 .admin-item .nm{font-size:13.5px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .admin-item .sub{margin-top:2px; font-size:11.5px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.admin-item .ty{font-size:11px; color:var(--ink-3)}
+.admin-item .ty{font-size:11px; color:var(--ink-3); max-width:78px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .admin-item .mv{display:flex; flex-direction:column; gap:3px}
 .admin-item .mv button{width:24px; height:18px; display:grid; place-items:center; border-radius:6px; border:1px solid rgba(0,0,0,.08);
   background:#fff; color:var(--ink-2); font-size:10px; line-height:1; transition:background .2s, border-color .2s, color .2s}
@@ -511,6 +515,7 @@ ul{list-style:none; margin:0; padding:0}
 .admin-form{padding:clamp(18px,2.4vw,30px) clamp(18px,3vw,44px) 48px; overflow-y:auto}
 .admin-form > *{max-width:760px}
 .admin-form .field.row2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.admin-form .field.row3{display:grid; grid-template-columns:1.35fr 1fr .65fr; gap:12px}
 .admin-form h3{margin:0 0 18px; font-size:20px; font-weight:700; letter-spacing:-.02em; color:var(--ink)}
 .field{display:grid; gap:6px; margin-bottom:14px}
 .field label{font-size:12.5px; font-weight:600; color:var(--ink-2); letter-spacing:-.005em}
@@ -604,6 +609,7 @@ ul{list-style:none; margin:0; padding:0}
   .admin-body{grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr)}
   .admin-list{border-right:0; border-bottom:1px solid var(--line); max-height:30vh}
   .admin-form .field.row2{grid-template-columns:1fr}
+  .admin-form .field.row3{grid-template-columns:1fr}
 }
 @media (max-width:820px){
   .lb{padding:0; align-items:flex-end}
@@ -876,6 +882,11 @@ ul{list-style:none; margin:0; padding:0}
       <span class="lb-kind" id="lbKicker">Video · 01</span>
       <h3 id="lbTitle">—</h3>
       <p class="lb-desc" id="lbDesc" hidden></p>
+      <div class="lb-facts" id="lbFacts" hidden>
+        <div class="lb-fact" id="lbGenreRow" hidden><span class="lb-fact-label" data-i18n="lb.genre">Genre</span><span class="lb-fact-val" id="lbGenre"></span></div>
+        <div class="lb-fact" id="lbFormatRow" hidden><span class="lb-fact-label" data-i18n="lb.format">Format</span><span class="lb-fact-val" id="lbFormat"></span></div>
+        <div class="lb-fact" id="lbDurationRow" hidden><span class="lb-fact-label" data-i18n="lb.duration">Duration</span><span class="lb-fact-val" id="lbDuration"></span></div>
+      </div>
       <div class="lb-frame" id="lbFrameRow" hidden>
         <span class="lb-frame-label" id="lbFrameLabel">Frame</span>
         <span class="lb-frame-val" id="lbFrame"></span>
@@ -943,6 +954,11 @@ ul{list-style:none; margin:0; padding:0}
             <option value="landscape">Landscape</option>
             <option value="square">Square</option>
           </select></div>
+      </div>
+      <div class="field row3">
+        <div><label data-i18n="f.genre">Genre</label><input id="fGenre" type="text" data-i18n-placeholder="f.genre.ph" placeholder="예: Dark Fantasy, Tragic Romance" autocomplete="off"></div>
+        <div><label data-i18n="f.format">Format</label><input id="fFormat" type="text" data-i18n-placeholder="f.format.ph" placeholder="예: AI Visual Art" autocomplete="off"></div>
+        <div><label data-i18n="f.duration">Duration</label><input id="fDuration" type="text" data-i18n-placeholder="f.duration.ph" placeholder="예: 15s" autocomplete="off"></div>
       </div>
       <div class="field row2">
         <div><label data-i18n="f.frame">Frame rate (fps)</label><input id="fFrame" type="text" data-i18n-placeholder="f.frame.ph" placeholder="예: 24fps, 30fps, 60fps" autocomplete="off"></div>
@@ -1041,13 +1057,15 @@ const I18N = {
     'filter.all':'전체', 'filter.video':'영상', 'filter.design':'디자인',
     'group.motion':'영상', 'group.designs':'디자인',
     'lb.sound.on':'소리 켜짐', 'lb.sound.off':'소리 꺼짐', 'lb.frame':'프레임', 'lb.film':'영상', 'lb.still':'디자인',
+    'lb.genre':'장르', 'lb.format':'포맷', 'lb.duration':'러닝타임',
     'pin.title':'관리자 접근', 'pin.sub':'4자리 코드를 입력하세요.', 'pin.err':'코드가 맞지 않습니다',
     'pin.cancel':'취소', 'pin.enter':'입장',
     'admin.title':'작품 관리', 'admin.hint':'이 브라우저에 저장되고, GitHub을 연결하면 바로 커밋됩니다', 'admin.close':'닫기',
     'admin.new':'새 작품', 'admin.save':'저장', 'admin.add':'새로 만들기', 'admin.delete':'삭제',
     'admin.export':'works.json 내려받기', 'admin.import':'가져오기', 'admin.reset':'샘플 초기화', 'admin.push':'사이트에 바로 저장',
     'admin.note':'GitHub을 연결하면 저장·삭제·순서 변경 때마다 <b>data/works.json</b>과 올린 파일이 저장소에 바로 커밋됩니다. 토큰이 없으면 이 브라우저에만 저장되니, <b>works.json</b>을 내려받아 <b>data/works.json</b>에 넣어 배포하세요.',
-    'f.type':'장르 (Genre)', 'f.title':'제목', 'f.tools':'제작 툴 / 프로그램 (Made with)',
+    'f.type':'종류 (Type)', 'f.title':'제목', 'f.tools':'제작 툴 / 프로그램 (Made with)',
+    'f.genre':'장르 (Genre)', 'f.genre.ph':'예: Dark Fantasy, Tragic Romance', 'f.format':'포맷 (Format)', 'f.format.ph':'예: AI Visual Art', 'f.duration':'러닝타임 (Duration)', 'f.duration.ph':'예: 15s',
     'f.media':'영상 URL (mp4 / webm / YouTube / Vimeo)', 'f.poster':'썸네일 · 이미지 URL', 'f.ratio':'카드 비율',
     'f.frame':'프레임 (fps)', 'f.frame.ph':'예: 24fps, 30fps, 60fps', 'f.palette':'색상코드 (HEX Palette)', 'f.palette.ph':'예: #16140E, #372C21, #976735, #E8C48A',
     'f.descKo':'작품 소개 (한글)', 'f.descKo.ph':'작품 소개나 기획 의도를 적어 주세요 (선택)', 'f.descEn':'작품 소개 (영문)', 'f.descEn.ph':'영문 소개를 적어 주세요 (선택)',
@@ -1099,13 +1117,15 @@ const I18N = {
     'filter.all':'All', 'filter.video':'Video', 'filter.design':'Design',
     'group.motion':'Video', 'group.designs':'Design',
     'lb.sound.on':'Sound on', 'lb.sound.off':'Sound off', 'lb.frame':'Frame rate', 'lb.film':'Video', 'lb.still':'Design',
+    'lb.genre':'Genre', 'lb.format':'Format', 'lb.duration':'Duration',
     'pin.title':'Admin access', 'pin.sub':'Enter the 4-digit code.', 'pin.err':'Wrong code',
     'pin.cancel':'Cancel', 'pin.enter':'Enter',
     'admin.title':'Works manager', 'admin.hint':'Saved in this browser — commits to GitHub when connected', 'admin.close':'Close',
     'admin.new':'New work', 'admin.save':'Save', 'admin.add':'New', 'admin.delete':'Delete',
     'admin.export':'Export works.json', 'admin.import':'Import', 'admin.reset':'Reset samples', 'admin.push':'Push to site',
     'admin.note':'With GitHub connected, Save / Delete / Reorder commits <b>data/works.json</b> and any uploaded file to the repository on its own. Without a token everything stays in this browser — export <b>works.json</b> and put it in <b>data/works.json</b> to publish by hand.',
-    'f.type':'Genre', 'f.title':'Title', 'f.tools':'Made with — tools / apps',
+    'f.type':'Type', 'f.title':'Title', 'f.tools':'Made with — tools / apps',
+    'f.genre':'Genre', 'f.genre.ph':'e.g. Dark Fantasy, Tragic Romance', 'f.format':'Format', 'f.format.ph':'e.g. AI Visual Art', 'f.duration':'Duration', 'f.duration.ph':'e.g. 15s',
     'f.media':'Video URL (mp4 / webm / YouTube / Vimeo)', 'f.poster':'Thumbnail / image URL', 'f.ratio':'Card shape',
     'f.frame':'Frame rate (fps)', 'f.frame.ph':'e.g. 24fps, 30fps, 60fps', 'f.palette':'Color palette (HEX)', 'f.palette.ph':'e.g. #16140E, #372C21, #976735, #E8C48A',
     'f.descKo':'Description (Korean)', 'f.descKo.ph':'Describe the work in Korean (optional)', 'f.descEn':'Description (English)', 'f.descEn.ph':'Describe the work or the idea behind it (optional)',
@@ -1181,6 +1201,9 @@ function normalizeWork(w){
   if (out.desc != null){ out.desc = String(out.desc).trim(); if (!out.desc) delete out.desc; }
   if (out.descKo != null){ out.descKo = String(out.descKo).trim(); if (!out.descKo) delete out.descKo; }
   if (out.descEn != null){ out.descEn = String(out.descEn).trim(); if (!out.descEn) delete out.descEn; }
+  if (out.genre != null){ out.genre = String(out.genre).trim(); if (!out.genre) delete out.genre; }
+  if (out.format != null){ out.format = String(out.format).trim(); if (!out.format) delete out.format; }
+  if (out.duration != null){ out.duration = String(out.duration).trim(); if (!out.duration) delete out.duration; }
   return out;
 }
 /* description in the current site language: Korean → descKo || descEn, English → descEn || descKo; legacy single `desc` still works */
@@ -1627,6 +1650,20 @@ function paintLightbox(dir){
     descEl.textContent = txt;
     descEl.hidden = !txt;
   }
+  const factsBox = $('#lbFacts');
+  if (factsBox){
+    const setFact = (rowSel, valSel, labelKey, val) => {
+      const row = $(rowSel); if (!row) return;
+      const lab = row.querySelector('.lb-fact-label'); if (lab) lab.textContent = t(labelKey);
+      const vv = $(valSel); if (vv) vv.textContent = val;
+      row.hidden = !val;
+    };
+    const gn = String(w.genre || '').trim(), fm = String(w.format || '').trim(), du = String(w.duration || '').trim();
+    setFact('#lbGenreRow', '#lbGenre', 'lb.genre', gn);
+    setFact('#lbFormatRow', '#lbFormat', 'lb.format', fm);
+    setFact('#lbDurationRow', '#lbDuration', 'lb.duration', du);
+    factsBox.hidden = !(gn || fm || du);
+  }
   const frameRow = $('#lbFrameRow');
   if (frameRow){
     const fr = String(w.frame || '').trim();
@@ -1755,6 +1792,9 @@ function fillForm(w){
   if (!w) return;
   $('#fType').value = typeKey(w);
   $('#fTitle').value = w.title || '';
+  $('#fGenre').value = w.genre || '';
+  $('#fFormat').value = w.format || '';
+  $('#fDuration').value = w.duration || '';
   $('#fFrame').value = w.frame || '';
   $('#fPalette').value = hexList(w).join(', ');
   $('#fTools').value = toolsText(w);
@@ -1792,6 +1832,9 @@ function readForm(){
   return {
     type: $('#fType').value === 'video' ? 'video' : 'design',
     title: $('#fTitle').value.trim(),
+    genre: $('#fGenre').value.trim(),
+    format: $('#fFormat').value.trim(),
+    duration: $('#fDuration').value.trim(),
     frame: $('#fFrame').value.trim(),
     palette: hexList({ palette: $('#fPalette').value }).join(', '),
     tools,
@@ -1867,13 +1910,13 @@ async function saveWork(){
       const next = {...prev, ...data};
       if (!next.poster && prev.poster) next.poster = prev.poster;
       if (!next.media && prev.media) next.media = prev.media;
-      ['frame','palette','descKo','descEn'].forEach(k => { if (!next[k]) delete next[k]; });
+      ['genre','format','duration','frame','palette','descKo','descEn'].forEach(k => { if (!next[k]) delete next[k]; });
       delete next.desc; /* legacy single description is migrated into descKo / descEn */
       works[i] = next;
     }
   } else {
     const rec = { id, ...data };
-    ['frame','palette','descKo','descEn'].forEach(k => { if (!rec[k]) delete rec[k]; });
+    ['genre','format','duration','frame','palette','descKo','descEn'].forEach(k => { if (!rec[k]) delete rec[k]; });
     works.unshift(rec);
     editingId = id;
   }
@@ -2331,6 +2374,12 @@ function serializeWork(w){
   if (pal.length) o.palette = pal.join(', ');
   const tools = toolsList(w);
   if (tools.length) o.tools = tools.join(', ');
+  const gn = String(w.genre == null ? '' : w.genre).trim();
+  if (gn) o.genre = gn;
+  const fm = String(w.format == null ? '' : w.format).trim();
+  if (fm) o.format = fm;
+  const du = String(w.duration == null ? '' : w.duration).trim();
+  if (du) o.duration = du;
   if (w.desc) o.desc = String(w.desc).trim();
   if (w.descKo) o.descKo = String(w.descKo).trim();
   if (w.descEn) o.descEn = String(w.descEn).trim();
