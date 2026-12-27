@@ -1565,18 +1565,21 @@ function setReel(id){
   if (!rv) return;
   const m = mediaOf(w);
   const embed = !!m && embedFor(m).type === 'iframe';
-  if (currentReel !== id){
+  const wantSrc = (embed || !m) ? '' : m;
+  const wantPoster = posterSrcOf(w);
+  /* reload when the same id now points at different media: the default sample list and
+     data/works.json both use id w1, so the first sync changes w1's file while the id stays */
+  if (currentReel !== id || (rv.getAttribute('src') || '') !== wantSrc || (rv.getAttribute('poster') || '') !== wantPoster){
     currentReel = id;
     try { rv.pause(); } catch(e){}
-    const poster = posterSrcOf(w);
-    if (poster) rv.setAttribute('poster', poster);
+    if (wantPoster) rv.setAttribute('poster', wantPoster);
     else rv.removeAttribute('poster');
     /* an embedded (YouTube / Streamable / Vimeo) work cannot feed a <video> element:
        the featured stage shows its poster and the play button opens the lightbox */
-    if (embed || !m) rv.removeAttribute('src');
-    else rv.setAttribute('src', m);
+    if (wantSrc) rv.setAttribute('src', wantSrc);
+    else rv.removeAttribute('src');
     try { rv.load(); } catch(e){}
-    if (!embed && m){ const p = rv.play(); if (p && p.catch) p.catch(()=>{}); }
+    if (wantSrc){ const p = rv.play(); if (p && p.catch) p.catch(()=>{}); }
     const prog = $('#reelProg'); if (prog) prog.style.width = '0%';
   }
   const title = $('#reelTitle');
