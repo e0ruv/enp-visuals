@@ -1023,6 +1023,16 @@ ul{list-style:none; margin:0; padding:0}
 /* ------------------------------------------------------------------ data */
 const PIN = '6160';
 const STORE_KEY = 'enpvisuals.works.v1';
+/* set when the admin saved changes in this browser that have NOT reached data/works.json yet;
+   while it is on, the remote file never overrides the local list */
+const DIRTY_KEY = 'enpvisuals.works.dirty.v1';
+
+function isLocalDirty(){
+  try { return localStorage.getItem(DIRTY_KEY) === '1'; } catch(e){ return false; }
+}
+function setLocalDirty(on){
+  try { if (on) localStorage.setItem(DIRTY_KEY, '1'); else localStorage.removeItem(DIRTY_KEY); } catch(e){}
+}
 
 const DEFAULT_WORKS = [
   { id:'w1', type:'video', title:'Nocturne', ratio:'feature', media:'media/nocturne.webm', poster:'media/poster-nocturne.svg' },
@@ -1212,7 +1222,28 @@ function descFor(w, lg){
   return lg === 'ko' ? (ko || legacy || en) : (en || legacy || ko);
 }
 
-/* try to read data/works.json when the site is served over http(s) */
+/* metadata fields that are safe to backfill into a local list that is missing them */
+const BACKFILL_FIELDS = ['genre','format','duration','frame','palette','tools','descKo','descEn','desc'];
+function isBlank(v){ return v == null || (Array.isArray(v) ? !v.length : String(v).trim() === ''); }
+function backfillFromRemote(localList, remoteList){
+  let changed = false;
+  const byId = {};
+  remoteList.forEach(w => { if (w && w.id != null) byId[w.id] = w; });
+  localList.forEach(w => {
+    const r = w && byId[w.id];
+    if (!r) return;
+    BACKFILL_FIELDS.forEach(k => {
+      if (isBlank(w[k]) && !isBlank(r[k])){ w[k] = r[k]; changed = true; }
+    });
+  });
+  return changed;
+}
+
+/* Always pull the latest data/works.json (no-store) when the site is served over http(s).
+   • no unpushed local admin edits (dirty flag off) -> the remote file replaces whatever
+     this browser cached in localStorage, and the cache is refreshed to match it.
+   • dirty flag on -> the admin's local, not-yet-pushed works stay in charge; remote only
+     backfills metadata fields that are empty locally. */
 async function syncFromJson(){
   if (location.protocol === 'file:') return;
   try {
@@ -1220,9 +1251,21 @@ async function syncFromJson(){
     if (!res.ok) return;
     const data = await res.json();
     const list = Array.isArray(data) ? data : data.works;
-    if (Array.isArray(list) && list.length && !localStorage.getItem(STORE_KEY)) {
-      works = list.map(normalizeWork); renderAll();
+    if (!Array.isArray(list) || !list.length) return;
+    const remote = list.map(normalizeWork);
+    let cached = null;
+    try { cached = localStorage.getItem(STORE_KEY); } catch(e){}
+    if (isLocalDirty() && cached && works.length){
+      if (backfillFromRemote(works, remote)){   /* keeps the dirty flag */
+        persist(); renderAll();
+        if ($('#admin').classList.contains('open')) renderAdminList();
+      }
+      return;
     }
+    works = remote;
+    persist('synced');
+    renderAll();
+    if ($('#admin').classList.contains('open')) renderAdminList();
   } catch(e){ /* no data file yet */ }
 }
 
@@ -1784,7 +1827,7 @@ function moveWork(id, dir){
   if (i < 0 || j < 0 || j >= works.length) return;
   const [w] = works.splice(i, 1);
   works.splice(j, 0, w);
-  persist(); renderAdminList(); renderAll();
+  persist('edit'); renderAdminList(); renderAll();
   queuePublish('reorder');
 }
 
@@ -1921,7 +1964,7 @@ async function saveWork(){
     editingId = id;
   }
   clearPending();
-  persist();
+  persist('edit');
   renderAdminList();
   renderAll();
   $('#formTitle').textContent = data.title || t('admin.new');
@@ -1940,15 +1983,19 @@ function deleteWork(){
   if (!window.confirm(ask)) return;
   works = works.filter(w => w.id !== editingId);
   editingId = null;
-  persist();
+  persist('edit');
   renderAdminList(); renderAll(); newWork();
   toast(t('toast.deleted'));
   if (ghToken) publishWorks('delete work' + (gone && gone.title ? ' — ' + gone.title : ''));
 }
 
-function persist(){
+/* mode: 'edit' = local admin change not yet pushed (marks dirty) · 'synced' = this list is
+   what data/works.json holds now (clears dirty) · omitted = cache refresh, flag unchanged */
+function persist(mode){
   try { localStorage.setItem(STORE_KEY, JSON.stringify(works)); }
   catch(e){ toast(lang==='ko' ? '저장 공간이 부족합니다 (파일이 너무 큽니다)' : 'Storage full — try smaller files'); }
+  if (mode === 'edit') setLocalDirty(true);
+  else if (mode === 'synced') setLocalDirty(false);
 }
 
 function exportJson(){
@@ -1969,7 +2016,7 @@ function importJson(file){
       const list = Array.isArray(data) ? data : data.works;
       if (!Array.isArray(list) || !list.length) throw new Error('empty');
       works = list.map((w,i)=> normalizeWork({ id: w.id || 'w'+i+'_'+Math.random().toString(36).slice(2,6), type: w.type || 'design', ...w }));
-      persist(); renderAdminList(); renderAll();
+      persist('edit'); renderAdminList(); renderAll();
       toast(t('toast.imported'));
     } catch(e){ toast(t('toast.badfile')); }
   };
@@ -1978,6 +2025,7 @@ function importJson(file){
 
 function resetSamples(){
   localStorage.removeItem(STORE_KEY);
+  setLocalDirty(false);
   works = DEFAULT_WORKS.map(w=>({...w}));
   editingId = null;
   renderAdminList(); renderAll(); newWork();
@@ -2421,7 +2469,7 @@ async function publishWorks(reason){
     };
     const json = JSON.stringify(payload, null, 2) + '\n';
     await ghPut('data/works.json', b64FromUtf8(json), 'enp visuals: ' + (reason || 'save') + ' (' + works.length + ' works)');
-    persist();
+    persist('synced');   /* the pushed file matches this browser now */
     setGh('ok');
     setAdminStatus(t('toast.pushed'), false);
     return true;
@@ -2565,6 +2613,8 @@ document.addEventListener('DOMContentLoaded', () => {
   renderGh();
   paintPending();
   syncFromJson();
+  /* coming back through the back/forward cache can restore a stale page — refresh it */
+  window.addEventListener('pageshow', e => { if (e.persisted) syncFromJson(); });
 
   /* header state, scroll progress, hero parallax, dark glass + scroll spy */
   window.addEventListener('scroll', () => { if (!scrollTick){ scrollTick = true; requestAnimationFrame(refreshScrollState); } }, {passive:true});
