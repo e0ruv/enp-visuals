@@ -62,48 +62,15 @@
       "descEn": "Light through lace reveals the intimate textures of a face and pearls within a quiet, monochrome world."
     },
     {
-      "id": "w10",
+      "id": "w15",
       "type": "design",
-      "title": "Liquid Prism",
+      "title": "Fragile Matter",
       "ratio": "portrait",
-      "poster": "media/liquid-prism-20261228.jpg",
-      "palette": "#1B2F35, #349EB0, #736C67, #A8A19A, #CBD2CE",
+      "poster": "media/fragile-matter-20261228.jpg",
+      "palette": "#2C2825, #665950, #95887D, #B7ACA1, #D5CBC2",
       "tools": "Nano Banana 3, GPT Image 2.6",
-      "descKo": "물의 투명성과 빛의 굴절이 피부 위에 유동적인 조각을 만들어낸다.",
-      "descEn": "Water and refracted light form a fluid sculpture across the skin."
-    },
-    {
-      "id": "w11",
-      "type": "design",
-      "title": "Candy Afterglow",
-      "ratio": "portrait",
-      "poster": "media/candy-afterglow-20261228.jpg",
-      "palette": "#372829, #9D123E, #E32874, #6E8F88, #C7C5BB",
-      "tools": "Nano Banana 3, GPT Image 2.6",
-      "descKo": "강렬한 핑크와 민트의 대비로 Y2K 플래시 사진 특유의 에너지를 담았다.",
-      "descEn": "Vivid pink and mint capture the electric spontaneity of Y2K flash photography."
-    },
-    {
-      "id": "w12",
-      "type": "design",
-      "title": "Silver Oracle",
-      "ratio": "portrait",
-      "poster": "media/silver-oracle-20261228.jpg",
-      "palette": "#172025, #2D3B44, #505E68, #7F878D, #ACB1B5",
-      "tools": "Nano Banana 3, GPT Image 2.6",
-      "descKo": "차가운 숲과 은빛 크리스털이 신비로운 판타지와 현대 쿠튀르를 연결한다.",
-      "descEn": "Silver crystals and a moonlit forest bridge fantasy and contemporary couture."
-    },
-    {
-      "id": "w13",
-      "type": "design",
-      "title": "Celestial Aqua",
-      "ratio": "portrait",
-      "poster": "media/celestial-aqua-20261228.jpg",
-      "palette": "#1D3E41, #39696A, #6A8E8F, #98AFAF, #BED3D4",
-      "tools": "Nano Banana 3, GPT Image 2.6",
-      "descKo": "청록빛 조명 아래 흩날리는 깃털로 천사의 초현실적인 존재감을 표현한다.",
-      "descEn": "Feathers suspended in teal light create an otherworldly celestial presence."
+      "descKo": "흩어지는 도자기 파편과 무광 섬유를 통해 연약함의 형태를 탐구한다.",
+      "descEn": "Fragments of porcelain and matte textiles explore the visual language of fragility."
     },
     {
       "id": "w14",
@@ -117,26 +84,15 @@
       "descEn": "Mirrored refraction, delicate orchids and refined tailoring intersect in one image."
     },
     {
-      "id": "w15",
+      "id": "w10",
       "type": "design",
-      "title": "Fragile Matter",
+      "title": "Liquid Prism",
       "ratio": "portrait",
-      "poster": "media/fragile-matter-20261228.jpg",
-      "palette": "#2C2825, #665950, #95887D, #B7ACA1, #D5CBC2",
+      "poster": "media/liquid-prism-20261228.jpg",
+      "palette": "#1B2F35, #349EB0, #736C67, #A8A19A, #CBD2CE",
       "tools": "Nano Banana 3, GPT Image 2.6",
-      "descKo": "흩어지는 도자기 파편과 무광 섬유를 통해 연약함의 형태를 탐구한다.",
-      "descEn": "Fragments of porcelain and matte textiles explore the visual language of fragility."
-    },
-    {
-      "id": "w16",
-      "type": "design",
-      "title": "Cloudbound",
-      "ratio": "portrait",
-      "poster": "media/cloudbound-20261228.jpg",
-      "palette": "#474645, #988374, #ACB0B2, #CBC7C4, #F0E2D5",
-      "tools": "Nano Banana 3, GPT Image 2.6",
-      "descKo": "구름의 가벼움과 패딩의 볼륨을 결합해 현실과 꿈의 경계를 흐린다.",
-      "descEn": "Cloudlike forms and padded volume blur the boundary between reality and dreams."
+      "descKo": "물의 투명성과 빛의 굴절이 피부 위에 유동적인 조각을 만들어낸다.",
+      "descEn": "Water and refracted light form a fluid sculpture across the skin."
     },
     {
       "id": "w4",
