@@ -160,15 +160,19 @@ ul{list-style:none; margin:0; padding:0}
 .hero-cta{display:flex; justify-content:center; align-items:center; gap:12px; margin-top:24px}
 
 /* showreel stage */
-.reel-stage{position:relative; max-width:1080px; margin:clamp(28px,4.4vh,44px) auto 0; isolation:isolate}
+.reel-stage{position:relative; max-width:1080px; margin:clamp(28px,4.4vh,44px) auto 0; isolation:isolate; --reel-maxh:min(74vh, 660px)}
 .reel-stage::before{content:""; position:absolute; z-index:0; left:9%; right:9%; bottom:-48px; height:170px; pointer-events:none;
   background:radial-gradient(ellipse 50% 60% at 50% 50%, rgba(232,150,80,.30), rgba(232,150,80,0) 70%); filter:blur(26px)}
-.peek{position:absolute; z-index:1; top:26px; width:calc(100% - 104px); aspect-ratio:16/9; border-radius:28px; overflow:hidden;
+/* the featured frame takes the current video's own aspect ratio (--reel-ar, set from its natural
+   width/height in JS) so the preview shows the whole picture instead of a zoomed crop; the
+   max-height cap keeps a tall portrait video from outgrowing the viewport */
+.reel-frame{position:relative; width:min(100%, calc(var(--reel-maxh, 660px) * var(--reel-ar, 1.7778))); margin:0 auto; aspect-ratio:var(--reel-ar, 16/9)}
+.peek{position:absolute; z-index:1; top:26px; width:calc(100% - 104px); aspect-ratio:var(--reel-ar, 16/9); border-radius:28px; overflow:hidden;
   box-shadow:0 20px 44px -18px rgba(0,0,0,.35); border:1px solid rgba(0,0,0,.08)}
 .peek img{width:100%; height:100%; object-fit:cover; filter:brightness(.36) saturate(.7) blur(1px)}
 .peek-l{left:-30px; transform:rotate(-1.8deg)}
 .peek-r{right:-30px; transform:rotate(1.8deg)}
-.showreel{position:relative; z-index:2; aspect-ratio:16/9; border-radius:28px; overflow:hidden; background:#0B0A0C; cursor:pointer;
+.showreel{position:relative; z-index:2; width:100%; height:100%; border-radius:28px; overflow:hidden; background:#0B0A0C; cursor:pointer;
   box-shadow:0 2px 4px rgba(0,0,0,.06), 0 24px 60px -18px rgba(24,14,4,.42), 0 70px 130px -50px rgba(24,14,4,.38), inset 0 1px 0 rgba(255,255,255,.14)}
 .showreel video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
 .reel-scrim{position:absolute; inset:0; pointer-events:none;
@@ -197,20 +201,6 @@ ul{list-style:none; margin:0; padding:0}
 .reel-bottom{position:absolute; left:26px; right:26px; bottom:22px; z-index:3; display:flex; align-items:flex-end; justify-content:space-between; gap:16px; color:#fff}
 .reel-kicker{margin:0 0 7px; font-size:11.5px; font-weight:600; letter-spacing:.15em; text-transform:uppercase; color:rgba(255,255,255,.72)}
 .reel-title{margin:0; font-size:clamp(24px,2.6vw,34px); font-weight:700; letter-spacing:-.03em; line-height:1}
-.reel-sound{position:relative; z-index:4; flex:0 0 auto; width:46px; height:46px; padding:0; border:0; border-radius:50%; cursor:pointer;
-  display:grid; place-items:center; color:#fff;
-  background-color:rgba(22,22,26,.44); background-image:var(--lg-sheen-dark);
-  -webkit-backdrop-filter:blur(24px) saturate(200%) brightness(1.04); backdrop-filter:blur(24px) saturate(200%) brightness(1.04);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(0,0,0,.28), 0 0 0 .5px rgba(255,255,255,.22), 0 8px 22px rgba(0,0,0,.32);
-  transition:transform .3s var(--ease), background-color .25s var(--ease); -webkit-tap-highlight-color:transparent}
-.reel-sound:hover{background-color:rgba(44,44,50,.6); transform:scale(1.06)}
-.reel-sound:active{transform:scale(.94)}
-.reel-sound:focus-visible{outline:2px solid rgba(255,255,255,.85); outline-offset:2px}
-.reel-sound svg{width:20px; height:20px; display:block; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
-.reel-sound .snd-off{display:none}
-.reel-sound[aria-pressed="false"] .snd-on{display:none}
-.reel-sound[aria-pressed="false"] .snd-off{display:block}
-.reel-sound[hidden]{display:none}
 .reel-progress{position:absolute; left:0; right:0; bottom:0; height:3px; z-index:4; background:rgba(255,255,255,.16); pointer-events:none}
 .reel-progress i{display:block; height:100%; width:0%; background:rgba(255,255,255,.85); transition:width .25s linear}
 
@@ -667,15 +657,13 @@ img.img-wait{opacity:0}
   .hero-sub{font-size:16px; padding:0 2px}
   .cta{height:44px; padding:0 20px; font-size:14.5px}
   .reel-stage{margin-top:26px}
-  .showreel{aspect-ratio:4/3; border-radius:22px}
+  .showreel{border-radius:22px}
   .reel-top{top:12px; left:12px; right:12px; gap:6px}
   .gpill{padding:6px 10px; font-size:11px; gap:5px}
   .playbtn{width:62px; height:62px; margin:-31px 0 0 -31px}
   .playbtn svg{width:21px; height:21px}
-  .reel-bottom{left:16px; right:16px; bottom:14px; gap:10px}
+  .reel-bottom{left:16px; right:16px; bottom:14px}
   .reel-title{font-size:22px}
-  .reel-sound{width:42px; height:42px}
-  .reel-sound svg{width:18px; height:18px}
   .reel-tabs{width:100%; justify-content:flex-start; margin-top:14px; border-radius:20px}
   .reel-tab{padding:5px 12px 5px 5px; gap:9px}
   .rt-thumb{width:50px !important; height:32px !important; border-radius:9px !important}
@@ -786,29 +774,27 @@ img.img-wait{opacity:0}
   </div>
   <div class="wrap">
     <div class="reel-stage hero-el" id="reelStage" style="--d:540ms">
-      <div class="peek peek-l" id="peekL" aria-hidden="true"><img src="" alt=""></div>
-      <div class="peek peek-r" id="peekR" aria-hidden="true"><img src="" alt=""></div>
-      <div class="showreel">
-        <video id="reelVideo" muted loop playsinline preload="auto"></video>
-        <div class="reel-scrim"></div>
-        <div class="reel-top">
-          <span class="gpill"><i class="dot"></i><span data-i18n="reel.featured">Featured video</span></span>
-        </div>
-        <button class="playbtn" id="reelPlay" type="button" aria-label="Play featured video">
-          <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l11-6.8c.6-.4.6-1.4 0-1.8l-11-6.8C8.9 3.9 8 4.4 8 5.2z"/></svg>
-          <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
-        </button>
-        <div class="reel-bottom">
-          <div>
-            <p class="reel-kicker" data-i18n="reel.kicker">Featured video</p>
-            <h2 class="reel-title" id="reelTitle">Nocturne</h2>
+      <div class="reel-frame" id="reelFrame">
+        <div class="peek peek-l" id="peekL" aria-hidden="true"><img src="" alt=""></div>
+        <div class="peek peek-r" id="peekR" aria-hidden="true"><img src="" alt=""></div>
+        <div class="showreel">
+          <video id="reelVideo" muted loop playsinline preload="auto"></video>
+          <div class="reel-scrim"></div>
+          <div class="reel-top">
+            <span class="gpill"><i class="dot"></i><span data-i18n="reel.featured">Featured video</span></span>
           </div>
-          <button class="reel-sound" id="reelSound" type="button" aria-pressed="false" aria-label="Sound off" title="Sound off">
-            <svg class="snd-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>
-            <svg class="snd-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
+          <button class="playbtn" id="reelPlay" type="button" aria-label="Play featured video">
+            <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l11-6.8c.6-.4.6-1.4 0-1.8l-11-6.8C8.9 3.9 8 4.4 8 5.2z"/></svg>
+            <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
           </button>
+          <div class="reel-bottom">
+            <div>
+              <p class="reel-kicker" data-i18n="reel.kicker">Featured video</p>
+              <h2 class="reel-title" id="reelTitle">Nocturne</h2>
+            </div>
+          </div>
+          <div class="reel-progress" aria-hidden="true"><i id="reelProg"></i></div>
         </div>
-        <div class="reel-progress" aria-hidden="true"><i id="reelProg"></i></div>
       </div>
     </div>
     <div class="reel-tabs hero-el" id="reelTabs" style="--d:660ms" role="tablist" aria-label="Showreel videos"></div>
@@ -1238,7 +1224,6 @@ let lightboxIndex = 0;
 let editingId = null;
 let pending = { poster:null, media:null, posterAuto:false };   /* chosen files waiting for Save */
 let currentReel = null;
-let reelSoundOn = false; /* the hero reel autoplays muted (iOS requires it); the user's choice is kept across reel tab switches */
 let autoJob = 0;          /* token so a stale video-frame capture cannot overwrite a newer choice */
 let autoBusy = false;
 let autoFailed = false;
@@ -1738,12 +1723,84 @@ function setPlaying(on){
   btn.classList.toggle('playing', on);
   btn.setAttribute('aria-label', on ? 'Pause featured video' : 'Play featured video');
 }
-function setReelSoundUI(on){
-  const btn = $('#reelSound'); if (!btn) return;
-  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  const label = on ? t('lb.sound.on') : t('lb.sound.off');
-  btn.setAttribute('aria-label', label);
-  btn.title = label;
+/* The featured reel tries to play with sound (muted = false, volume = 1). Browsers block
+   unmuted autoplay until the first user gesture, so if playback is refused we keep the reel
+   moving muted and unmute it automatically on that first gesture
+   (pointerdown · touchstart · click). */
+let reelUnlockArmed = false;
+function armReelUnmuteOnGesture(){
+  const rv = $('#reelVideo'); if (!rv || reelUnlockArmed) return;
+  reelUnlockArmed = true;
+  const evs = ['pointerdown', 'touchstart', 'click'];
+  const unlock = () => {
+    evs.forEach(ev => document.removeEventListener(ev, unlock, true));
+    reelUnlockArmed = false;
+    const v = $('#reelVideo'); if (!v || !v.getAttribute('src') || !v.muted) return;
+    v.muted = false; v.volume = 1;
+    const p = v.play(); if (p && p.catch) p.catch(()=>{});
+  };
+  evs.forEach(ev => document.addEventListener(ev, unlock, {capture:true, passive:true, once:true}));
+}
+function playReelWithSound(rv){
+  if (!rv) return;
+  rv.muted = false; rv.volume = 1;
+  let p = null;
+  try { p = rv.play(); } catch(e){ return; }
+  if (p && p.catch) p.catch(err => {
+    if (!rv.isConnected || rv.muted) return;
+    /* only an autoplay-policy block calls for the muted fallback */
+    if (err && err.name && err.name !== 'NotAllowedError') return;
+    rv.muted = true;
+    const p2 = rv.play(); if (p2 && p2.catch) p2.catch(()=>{});
+    armReelUnmuteOnGesture();
+  });
+}
+/* the hero reel stays behind the lightbox — pause it while the viewer is open so its audio
+   never doubles the lightbox video's own sound */
+let reelWasPlayingForLb = false;
+function pauseReelForLightbox(){
+  const rv = $('#reelVideo'); if (!rv) return;
+  reelWasPlayingForLb = !rv.paused;
+  try { rv.muted = true; rv.pause(); } catch(e){}
+}
+function resumeReelAfterLightbox(){
+  const rv = $('#reelVideo');
+  if (!rv || !reelWasPlayingForLb) return;
+  reelWasPlayingForLb = false;
+  if (!rv.getAttribute('src')) return;
+  playReelWithSound(rv);
+}
+/* The featured frame takes the current video's own aspect ratio (--reel-ar on #reelFrame), so
+   the preview shows the whole picture with no zoomed crop; the lightbox keeps the same natural
+   videoWidth / videoHeight ratio. Until the video's metadata arrives, its poster's own ratio
+   is the provisional value. */
+let reelArToken = 0;
+const reelRatioCache = {};   /* media or poster src -> natural width / height */
+function setReelAr(ar){
+  const frame = $('#reelFrame');
+  if (!frame || !isFinite(ar) || ar <= 0) return;
+  frame.style.setProperty('--reel-ar', Math.max(0.25, Math.min(4, ar)).toFixed(4));
+}
+function refreshReelAr(){
+  const rv = $('#reelVideo'), frame = $('#reelFrame');
+  if (!rv || !frame) return;
+  const src = rv.getAttribute('src') || '';
+  if (src && reelRatioCache[src]){ setReelAr(reelRatioCache[src]); return; }
+  const w = currentReel ? workById(currentReel) : null;
+  const poster = w ? posterSrcOf(w) : '';
+  if (poster && reelRatioCache[poster]){ setReelAr(reelRatioCache[poster]); return; }
+  if (poster){
+    const token = reelArToken;
+    const img = new Image();
+    img.onload = () => {
+      if (!img.naturalWidth || !img.naturalHeight) return;
+      reelRatioCache[poster] = img.naturalWidth / img.naturalHeight;
+      if (token === reelArToken) refreshReelAr();
+    };
+    img.src = posterImgSrc(poster);
+    return;
+  }
+  setReelAr(16/9);
 }
 function setReel(id){
   const w = workById(id);
@@ -1754,10 +1811,6 @@ function setReel(id){
   const embed = !!m && embedFor(m).type === 'iframe';
   const wantSrc = (embed || !m) ? '' : m;
   const wantPoster = posterSrcOf(w);
-  /* the sound toggle only makes sense when the stage plays a real file; embeds open the lightbox */
-  const snd = $('#reelSound'); if (snd) snd.hidden = !wantSrc;
-  rv.muted = !reelSoundOn;
-  setReelSoundUI(reelSoundOn);
   /* reload when the same id now points at different media: the default sample list and
      data/works.json both use id w1, so the first sync changes w1's file while the id stays */
   if (currentReel !== id || (rv.getAttribute('src') || '') !== wantSrc || (rv.getAttribute('poster') || '') !== wantPoster){
@@ -1770,8 +1823,9 @@ function setReel(id){
     if (wantSrc) rv.setAttribute('src', wantSrc);
     else rv.removeAttribute('src');
     try { rv.load(); } catch(e){}
-    rv.muted = !reelSoundOn; /* keep the user's chosen sound state on the new reel */
-    if (wantSrc){ const p = rv.play(); if (p && p.catch) p.catch(()=>{}); }
+    if (wantSrc) playReelWithSound(rv);
+    reelArToken++;
+    refreshReelAr();
     const prog = $('#reelProg'); if (prog) prog.style.width = '0%';
   }
   const title = $('#reelTitle');
@@ -1840,6 +1894,7 @@ function openLightbox(id){
   const idx = lightboxList.findIndex(w => w.id === id);
   if (idx < 0) return;
   lightboxIndex = idx;
+  pauseReelForLightbox();
   $('#lbMedia').classList.remove('sw-r', 'sw-l');
   $('.lb-side').classList.remove('side-in');
   $('#lb').classList.add('open');
@@ -2016,6 +2071,7 @@ function closeLightbox(){
   media.querySelectorAll('iframe').forEach(f => { try { f.src = 'about:blank'; f.removeAttribute('src'); } catch(e){} });
   $('#lb').classList.remove('open');
   document.body.classList.remove('locked');
+  resumeReelAfterLightbox();
   setTimeout(() => {
     if (!$('#lb').classList.contains('open')){
       media.innerHTML = '';
@@ -2941,7 +2997,6 @@ function setLang(next){
   paintPending();
   syncThumbs();
   const sb = $('#lbSound'); if (sb && !sb.hidden) setSoundUI(sb.getAttribute('aria-pressed') === 'true');
-  setReelSoundUI(reelSoundOn);
   if ($('#admin').classList.contains('open')) renderAdminList();
 }
 
@@ -3002,40 +3057,21 @@ document.addEventListener('DOMContentLoaded', () => {
   if (reelVideo){
     reelVideo.addEventListener('play', () => setPlaying(true));
     reelVideo.addEventListener('pause', () => setPlaying(false));
+    reelVideo.addEventListener('loadedmetadata', () => {
+      const src = reelVideo.getAttribute('src') || '';
+      if (!src || !reelVideo.videoWidth || !reelVideo.videoHeight) return;
+      reelRatioCache[src] = reelVideo.videoWidth / reelVideo.videoHeight;
+      refreshReelAr();
+    });
     reelVideo.addEventListener('timeupdate', () => {
       if (reelProg && reelVideo.duration && isFinite(reelVideo.duration)){
         reelProg.style.width = Math.min(100, (reelVideo.currentTime / reelVideo.duration) * 100).toFixed(2) + '%';
       }
     });
   }
-  const reelSound = $('#reelSound');
-  if (reelVideo){
-    reelVideo.addEventListener('volumechange', () => {
-      const on = !reelVideo.muted && reelVideo.volume > 0;
-      if (on !== reelSoundOn){ reelSoundOn = on; setReelSoundUI(on); }
-    });
-  }
-  if (reelSound) reelSound.addEventListener('click', (e) => {
-    e.stopPropagation(); /* the stage click opens the lightbox; this button only toggles sound */
-    if (!reelVideo) return;
-    reelSoundOn = !reelSoundOn;
-    try { reelVideo.muted = !reelSoundOn; } catch(err){}
-    if (reelSoundOn) reelVideo.volume = 1;
-    setReelSoundUI(reelSoundOn);
-    if (!reelVideo.paused || reelSoundOn){
-      const p = reelVideo.play();
-      if (p && p.catch) p.catch(err => {
-        /* the browser refused unmuted playback — fall back to muted so the reel keeps playing */
-        if (reelSoundOn && err && err.name === 'NotAllowedError'){
-          reelSoundOn = false; reelVideo.muted = true; setReelSoundUI(false);
-          const p2 = reelVideo.play(); if (p2 && p2.catch) p2.catch(()=>{});
-        }
-      });
-    }
-  });
   const reelStage = $('.showreel');
   if (reelStage) reelStage.addEventListener('click', (e) => {
-    if (e.target.closest('#reelPlay, #reelSound')) return;
+    if (e.target.closest('#reelPlay')) return;
     const id = currentReel; if (!id) return;
     const cur = workById(id); if (!cur) return;
     if (filter === 'design') applyFilter('all', false);
@@ -3055,7 +3091,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   window.addEventListener('load', () => {
     syncThumbs();
-    if (reelVideo && reelVideo.getAttribute('src') && reelVideo.paused){ const p = reelVideo.play(); if (p && p.catch) p.catch(()=>{}); }
+    if (reelVideo && reelVideo.getAttribute('src') && reelVideo.paused) playReelWithSound(reelVideo);
   });
 
   /* segmented thumbs: place after layout, re-place once fonts settle */
