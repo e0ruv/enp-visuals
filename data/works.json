@@ -73,6 +73,28 @@
       "descEn": "Fragments of porcelain and matte textiles explore the visual language of fragility."
     },
     {
+      "id": "w20",
+      "type": "design",
+      "title": "LIQUID OFFICE",
+      "ratio": "portrait",
+      "poster": "media/liquid-office-20261228.jpg",
+      "palette": "#0D0F10, #272729, #474647, #807979, #C8BAB6",
+      "tools": "Nano Banana 3, GPT Image 2.6",
+      "descKo": "정제된 핀스트라이프와 액체 크롬의 대비로 미래적인 오피스 패션을 재해석한 비주얼 아트.",
+      "descEn": "An exploration of futuristic office fashion through the contrast of precise tailoring and fluid chrome."
+    },
+    {
+      "id": "w19",
+      "type": "design",
+      "title": "Midnight Carousel",
+      "ratio": "portrait",
+      "poster": "media/midnight-carousel-20261228.jpg",
+      "palette": "#1E2315, #593F20, #B26421, #28A288, #DEAB64",
+      "tools": "Nano Banana 3, GPT Image 2.6",
+      "descKo": "회전목마의 빛과 흔들리는 야간 플래시로 잊힌 놀이공원의 감성을 재구성한다.",
+      "descEn": "Carousel lights and dragged shutter flash recreate the nostalgia of a forgotten fairground."
+    },
+    {
       "id": "w14",
       "type": "design",
       "title": "Orchid in Reflection",
@@ -93,6 +115,61 @@
       "tools": "Nano Banana 3, GPT Image 2.6",
       "descKo": "물의 투명성과 빛의 굴절이 피부 위에 유동적인 조각을 만들어낸다.",
       "descEn": "Water and refracted light form a fluid sculpture across the skin."
+    },
+    {
+      "id": "w17",
+      "type": "design",
+      "title": "Crimson Oracle",
+      "ratio": "portrait",
+      "poster": "media/crimson-oracle-20261228.jpg",
+      "palette": "#160808, #400B0C, #6B1314, #A12E2B, #C28677",
+      "tools": "Nano Banana 3, GPT Image 2.6",
+      "descKo": "붉은 천과 금속 구조물을 통해 고딕 쿠튀르의 강렬함을 표현한다.",
+      "descEn": "Crimson gauze and metallic structures embody the intensity of gothic couture."
+    },
+    {
+      "id": "w21",
+      "type": "design",
+      "title": "SUSPENDED IN BLUE",
+      "ratio": "portrait",
+      "poster": "media/suspended-in-blue-20261228.jpg",
+      "palette": "#0C2939, #124D65, #2C738F, #6793A5, #B4B9BD",
+      "tools": "Nano Banana 3, GPT Image 2.6",
+      "descKo": "투명한 유리와 깊은 푸른 물빛 속에서 중력과 빛의 경계를 탐구한 패션 에디토리얼.",
+      "descEn": "A fashion editorial exploring the boundaries of gravity and light within a crystalline blue world."
+    },
+    {
+      "id": "w18",
+      "type": "design",
+      "title": "Violet Viscosity",
+      "ratio": "portrait",
+      "poster": "media/violet-viscosity-20261228.jpg",
+      "palette": "#18121C, #392839, #614559, #906C7C, #C29FA7",
+      "tools": "Nano Banana 3, GPT Image 2.6",
+      "descKo": "보랏빛 유체의 굴절과 극단적인 클로즈업으로 감각적인 초현실을 구현한다.",
+      "descEn": "Violet fluid refraction and an intimate macro crop create a sensory surrealism."
+    },
+    {
+      "id": "w22",
+      "type": "design",
+      "title": "CHROME SIGNAL",
+      "ratio": "portrait",
+      "poster": "media/chrome-signal-20261228.jpg",
+      "palette": "#090C12, #1B2836, #5D5050, #9F837B, #CBAFA8",
+      "tools": "Nano Banana 3, GPT Image 2.6",
+      "descKo": "액체 금속 주얼리가 디지털 글리치로 흩어지는 순간, 물질과 기술의 경계를 시각화한 작품.",
+      "descEn": "Sculptural chrome jewelry dissolves into digital interference, blurring the line between matter and technology."
+    },
+    {
+      "id": "w23",
+      "type": "design",
+      "title": "Threads of Fate",
+      "ratio": "portrait",
+      "poster": "media/threads-of-fate-20261228.jpg",
+      "palette": "#140C12, #470C12, #27212B, #7D2527, #B0786B",
+      "tools": "Nano Banana 3, GPT Image 2.6",
+      "descKo": "붉은 실의 흐름과 정교한 자수가 패션과 공예를 하나의 조형 언어로 연결한다.",
+      "descEn": "Crimson threads and intricate embroidery unite fashion and craft in a sculptural language."
     },
     {
       "id": "w4",
