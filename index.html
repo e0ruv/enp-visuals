@@ -168,7 +168,7 @@ ul{list-style:none; margin:0; padding:0}
 .peek img{width:100%; height:100%; object-fit:cover; filter:brightness(.36) saturate(.7) blur(1px)}
 .peek-l{left:-30px; transform:rotate(-1.8deg)}
 .peek-r{right:-30px; transform:rotate(1.8deg)}
-.showreel{position:relative; z-index:2; aspect-ratio:16/9; border-radius:28px; overflow:hidden; background:#0B0A0C;
+.showreel{position:relative; z-index:2; aspect-ratio:16/9; border-radius:28px; overflow:hidden; background:#0B0A0C; cursor:pointer;
   box-shadow:0 2px 4px rgba(0,0,0,.06), 0 24px 60px -18px rgba(24,14,4,.42), 0 70px 130px -50px rgba(24,14,4,.38), inset 0 1px 0 rgba(255,255,255,.14)}
 .showreel video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
 .reel-scrim{position:absolute; inset:0; pointer-events:none;
@@ -197,6 +197,20 @@ ul{list-style:none; margin:0; padding:0}
 .reel-bottom{position:absolute; left:26px; right:26px; bottom:22px; z-index:3; display:flex; align-items:flex-end; justify-content:space-between; gap:16px; color:#fff}
 .reel-kicker{margin:0 0 7px; font-size:11.5px; font-weight:600; letter-spacing:.15em; text-transform:uppercase; color:rgba(255,255,255,.72)}
 .reel-title{margin:0; font-size:clamp(24px,2.6vw,34px); font-weight:700; letter-spacing:-.03em; line-height:1}
+.reel-sound{position:relative; z-index:4; flex:0 0 auto; width:46px; height:46px; padding:0; border:0; border-radius:50%; cursor:pointer;
+  display:grid; place-items:center; color:#fff;
+  background-color:rgba(22,22,26,.44); background-image:var(--lg-sheen-dark);
+  -webkit-backdrop-filter:blur(24px) saturate(200%) brightness(1.04); backdrop-filter:blur(24px) saturate(200%) brightness(1.04);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(0,0,0,.28), 0 0 0 .5px rgba(255,255,255,.22), 0 8px 22px rgba(0,0,0,.32);
+  transition:transform .3s var(--ease), background-color .25s var(--ease); -webkit-tap-highlight-color:transparent}
+.reel-sound:hover{background-color:rgba(44,44,50,.6); transform:scale(1.06)}
+.reel-sound:active{transform:scale(.94)}
+.reel-sound:focus-visible{outline:2px solid rgba(255,255,255,.85); outline-offset:2px}
+.reel-sound svg{width:20px; height:20px; display:block; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+.reel-sound .snd-off{display:none}
+.reel-sound[aria-pressed="false"] .snd-on{display:none}
+.reel-sound[aria-pressed="false"] .snd-off{display:block}
+.reel-sound[hidden]{display:none}
 .reel-progress{position:absolute; left:0; right:0; bottom:0; height:3px; z-index:4; background:rgba(255,255,255,.16); pointer-events:none}
 .reel-progress i{display:block; height:100%; width:0%; background:rgba(255,255,255,.85); transition:width .25s linear}
 
@@ -658,8 +672,10 @@ img.img-wait{opacity:0}
   .gpill{padding:6px 10px; font-size:11px; gap:5px}
   .playbtn{width:62px; height:62px; margin:-31px 0 0 -31px}
   .playbtn svg{width:21px; height:21px}
-  .reel-bottom{left:16px; right:16px; bottom:14px}
+  .reel-bottom{left:16px; right:16px; bottom:14px; gap:10px}
   .reel-title{font-size:22px}
+  .reel-sound{width:42px; height:42px}
+  .reel-sound svg{width:18px; height:18px}
   .reel-tabs{width:100%; justify-content:flex-start; margin-top:14px; border-radius:20px}
   .reel-tab{padding:5px 12px 5px 5px; gap:9px}
   .rt-thumb{width:50px !important; height:32px !important; border-radius:9px !important}
@@ -787,6 +803,10 @@ img.img-wait{opacity:0}
             <p class="reel-kicker" data-i18n="reel.kicker">Featured video</p>
             <h2 class="reel-title" id="reelTitle">Nocturne</h2>
           </div>
+          <button class="reel-sound" id="reelSound" type="button" aria-pressed="false" aria-label="Sound off" title="Sound off">
+            <svg class="snd-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>
+            <svg class="snd-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
+          </button>
         </div>
         <div class="reel-progress" aria-hidden="true"><i id="reelProg"></i></div>
       </div>
@@ -1218,6 +1238,7 @@ let lightboxIndex = 0;
 let editingId = null;
 let pending = { poster:null, media:null, posterAuto:false };   /* chosen files waiting for Save */
 let currentReel = null;
+let reelSoundOn = false; /* the hero reel autoplays muted (iOS requires it); the user's choice is kept across reel tab switches */
 let autoJob = 0;          /* token so a stale video-frame capture cannot overwrite a newer choice */
 let autoBusy = false;
 let autoFailed = false;
@@ -1717,6 +1738,13 @@ function setPlaying(on){
   btn.classList.toggle('playing', on);
   btn.setAttribute('aria-label', on ? 'Pause featured video' : 'Play featured video');
 }
+function setReelSoundUI(on){
+  const btn = $('#reelSound'); if (!btn) return;
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  const label = on ? t('lb.sound.on') : t('lb.sound.off');
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+}
 function setReel(id){
   const w = workById(id);
   if (!w || typeKey(w) !== 'video') return;
@@ -1726,6 +1754,10 @@ function setReel(id){
   const embed = !!m && embedFor(m).type === 'iframe';
   const wantSrc = (embed || !m) ? '' : m;
   const wantPoster = posterSrcOf(w);
+  /* the sound toggle only makes sense when the stage plays a real file; embeds open the lightbox */
+  const snd = $('#reelSound'); if (snd) snd.hidden = !wantSrc;
+  rv.muted = !reelSoundOn;
+  setReelSoundUI(reelSoundOn);
   /* reload when the same id now points at different media: the default sample list and
      data/works.json both use id w1, so the first sync changes w1's file while the id stays */
   if (currentReel !== id || (rv.getAttribute('src') || '') !== wantSrc || (rv.getAttribute('poster') || '') !== wantPoster){
@@ -1738,6 +1770,7 @@ function setReel(id){
     if (wantSrc) rv.setAttribute('src', wantSrc);
     else rv.removeAttribute('src');
     try { rv.load(); } catch(e){}
+    rv.muted = !reelSoundOn; /* keep the user's chosen sound state on the new reel */
     if (wantSrc){ const p = rv.play(); if (p && p.catch) p.catch(()=>{}); }
     const prog = $('#reelProg'); if (prog) prog.style.width = '0%';
   }
@@ -2908,6 +2941,7 @@ function setLang(next){
   paintPending();
   syncThumbs();
   const sb = $('#lbSound'); if (sb && !sb.hidden) setSoundUI(sb.getAttribute('aria-pressed') === 'true');
+  setReelSoundUI(reelSoundOn);
   if ($('#admin').classList.contains('open')) renderAdminList();
 }
 
@@ -2974,7 +3008,41 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-  if (reelPlay) reelPlay.addEventListener('click', () => {
+  const reelSound = $('#reelSound');
+  if (reelVideo){
+    reelVideo.addEventListener('volumechange', () => {
+      const on = !reelVideo.muted && reelVideo.volume > 0;
+      if (on !== reelSoundOn){ reelSoundOn = on; setReelSoundUI(on); }
+    });
+  }
+  if (reelSound) reelSound.addEventListener('click', (e) => {
+    e.stopPropagation(); /* the stage click opens the lightbox; this button only toggles sound */
+    if (!reelVideo) return;
+    reelSoundOn = !reelSoundOn;
+    try { reelVideo.muted = !reelSoundOn; } catch(err){}
+    if (reelSoundOn) reelVideo.volume = 1;
+    setReelSoundUI(reelSoundOn);
+    if (!reelVideo.paused || reelSoundOn){
+      const p = reelVideo.play();
+      if (p && p.catch) p.catch(err => {
+        /* the browser refused unmuted playback — fall back to muted so the reel keeps playing */
+        if (reelSoundOn && err && err.name === 'NotAllowedError'){
+          reelSoundOn = false; reelVideo.muted = true; setReelSoundUI(false);
+          const p2 = reelVideo.play(); if (p2 && p2.catch) p2.catch(()=>{});
+        }
+      });
+    }
+  });
+  const reelStage = $('.showreel');
+  if (reelStage) reelStage.addEventListener('click', (e) => {
+    if (e.target.closest('#reelPlay, #reelSound')) return;
+    const id = currentReel; if (!id) return;
+    const cur = workById(id); if (!cur) return;
+    if (filter === 'design') applyFilter('all', false);
+    openLightbox(id);
+  });
+  if (reelPlay) reelPlay.addEventListener('click', (e) => {
+    e.stopPropagation(); /* the stage click opens the lightbox; play/pause only toggles playback */
     if (!reelVideo) return;
     const cur = currentReel ? workById(currentReel) : null;
     if (cur && mediaOf(cur) && embedFor(mediaOf(cur)).type === 'iframe'){
