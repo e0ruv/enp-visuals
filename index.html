@@ -191,8 +191,12 @@ ul{list-style:none; margin:0; padding:0}
   background-image:linear-gradient(135deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.04) 48%, rgba(255,255,255,.14) 100%);
   -webkit-backdrop-filter:blur(24px) saturate(200%) brightness(1.04); backdrop-filter:blur(24px) saturate(200%) brightness(1.04);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.18), 0 0 0 .5px rgba(255,255,255,.3), 0 12px 36px rgba(0,0,0,.38);
-  transition:transform .35s var(--ease), background-color .3s ease}
+  transition:transform .35s var(--ease), background-color .3s ease, opacity .28s ease}
 .playbtn:hover{transform:scale(1.07); background-color:rgba(255,255,255,.26)}
+/* auto-hidden after 3s of playback — a tap on the frame brings it back */
+/* `.is-hidden` alone is display:none (used by the filter bands), so keep the button laid out
+   here and fade it instead */
+.playbtn.is-hidden{display:grid !important; opacity:0; pointer-events:none; transform:scale(.86)}
 .playbtn svg{width:28px; height:28px; fill:currentColor}
 .playbtn .ic-play{margin-left:4px}
 .playbtn .ic-pause{display:none}
@@ -1732,10 +1736,42 @@ function replayGroup(el){
 }
 
 /* ------------------------------------------------------------------ hero showreel */
+/* the center play/pause button fades out 3s after playback starts; a tap on the frame
+   brings it back (that reveal tap never opens the viewer). Paused or idle reels keep
+   the button visible. */
+const REEL_PLAY_HIDE_MS = 3000;
+let reelPlayHideTimer = null;
+function clearReelPlayHideTimer(){
+  if (reelPlayHideTimer){ clearTimeout(reelPlayHideTimer); reelPlayHideTimer = null; }
+}
+function showReelPlay(restartTimer){
+  const btn = $('#reelPlay'); if (!btn) return;
+  btn.classList.remove('is-hidden');
+  btn.tabIndex = 0;
+  btn.removeAttribute('aria-hidden');
+  clearReelPlayHideTimer();
+  if (restartTimer) scheduleReelPlayHide();
+}
+function hideReelPlay(){
+  reelPlayHideTimer = null;
+  const btn = $('#reelPlay'), rv = $('#reelVideo');
+  if (!btn || !rv || rv.paused) return;
+  btn.classList.add('is-hidden');
+  btn.tabIndex = -1;
+  btn.setAttribute('aria-hidden', 'true');
+}
+function scheduleReelPlayHide(){
+  clearReelPlayHideTimer();
+  const rv = $('#reelVideo');
+  if (!rv || rv.paused) return;
+  reelPlayHideTimer = setTimeout(hideReelPlay, REEL_PLAY_HIDE_MS);
+}
 function setPlaying(on){
   const btn = $('#reelPlay'); if (!btn) return;
   btn.classList.toggle('playing', on);
   btn.setAttribute('aria-label', on ? 'Pause featured video' : 'Play featured video');
+  if (on){ showReelPlay(false); scheduleReelPlayHide(); }
+  else { clearReelPlayHideTimer(); showReelPlay(false); }
 }
 /* The featured reel tries to play with sound (muted = false, volume = 1). Browsers block
    unmuted autoplay until the first user gesture, so if playback is refused we keep the reel
@@ -1815,6 +1851,9 @@ function setReel(id){
     tb.classList.toggle('is-active', on);
     tb.setAttribute('aria-selected', on ? 'true' : 'false');
   });
+  /* a reel switch brings the center button back for its 3s window while playing */
+  showReelPlay(false);
+  if (!rv.paused) scheduleReelPlayHide();
 }
 
 /* ------------------------------------------------------------------ filters */
@@ -1932,10 +1971,40 @@ function legacyCopy(text){
   } catch(e){ return false; }
 }
 
+/* Lightbox video controls follow the same rule as the hero reel: while the video plays,
+   the native controls (play button, scrubber, fullscreen) hide after 3s so the work is
+   unobstructed; one tap on the video restores them without pausing or closing the viewer.
+   Paused videos keep the controls visible. */
+const LB_CONTROLS_HIDE_MS = 3000;
+let lbControlsTimer = null;
+function clearLbControlsTimer(){
+  if (lbControlsTimer){ clearTimeout(lbControlsTimer); lbControlsTimer = null; }
+}
+function showLbControls(v, restartTimer){
+  clearLbControlsTimer();
+  if (!v || !v.isConnected) return;
+  v.controls = true;
+  v.dataset.controlsHidden = '0';
+  if (restartTimer) scheduleLbControlsHide(v);
+}
+function hideLbControls(v){
+  lbControlsTimer = null;
+  if (!v || !v.isConnected || v.paused) return;
+  if (v.classList.contains('is-fullscreen') || document.fullscreenElement === v || v.webkitDisplayingFullscreen) return;
+  v.controls = false;
+  v.dataset.controlsHidden = '1';
+}
+function scheduleLbControlsHide(v){
+  clearLbControlsTimer();
+  if (!v || !v.isConnected || v.paused) return;
+  lbControlsTimer = setTimeout(() => hideLbControls(v), LB_CONTROLS_HIDE_MS);
+}
+
 function paintLightbox(dir){
   const w = lightboxList[lightboxIndex];
   if (!w) return;
   const media = $('#lbMedia');
+  clearLbControlsTimer();
   media.querySelectorAll('video').forEach(el => { try { el.pause(); el.removeAttribute('src'); el.load(); } catch(e){} });
   /* stop any embedded player from before (YouTube / Streamable) before swapping works */
   media.querySelectorAll('iframe').forEach(el => { try { el.src = 'about:blank'; el.removeAttribute('src'); } catch(e){} });
@@ -1974,11 +2043,15 @@ function paintLightbox(dir){
       v.src = e.src; v.controls = true; v.autoplay = true; v.muted = false; v.defaultMuted = false; v.volume = 1; v.loop = true; v.playsInline = true;
       v.setAttribute('playsinline', ''); v.preload = 'auto';
       if (posterOf(w)) v.poster = posterImgSrc(posterOf(w));
+      v.dataset.controlsHidden = '0';
       v.addEventListener('volumechange', () => { if (v === media.querySelector('video')) setSoundUI(!v.muted && v.volume > 0); });
+      v.addEventListener('play', () => { if (v === media.querySelector('video')){ showLbControls(v, false); scheduleLbControlsHide(v); } });
+      v.addEventListener('pause', () => { if (v === media.querySelector('video')){ clearLbControlsTimer(); showLbControls(v, false); } });
+      v.addEventListener('ended', () => { if (v === media.querySelector('video')){ clearLbControlsTimer(); showLbControls(v, false); } });
       /* native fullscreen switches this video to the full uncropped frame (see the fullscreen
          rules in CSS); iOS Safari signals native video fullscreen with webkitbegin/endfullscreen */
-      v.addEventListener('webkitbeginfullscreen', () => v.classList.add('is-fullscreen'));
-      v.addEventListener('webkitendfullscreen', () => v.classList.remove('is-fullscreen'));
+      v.addEventListener('webkitbeginfullscreen', () => { v.classList.add('is-fullscreen'); showLbControls(v, false); });
+      v.addEventListener('webkitendfullscreen', () => { v.classList.remove('is-fullscreen'); if (!v.paused) scheduleLbControlsHide(v); });
       media.appendChild(v);
       startLightboxVideo(v);
     }
@@ -2053,6 +2126,7 @@ function paintLightbox(dir){
 }
 
 function closeLightbox(){
+  clearLbControlsTimer();
   const media = $('#lbMedia');
   media.querySelectorAll('video').forEach(v => { try { v.pause(); } catch(e){} });
   /* blank the embedded player right away so its audio cannot keep playing while the viewer fades out */
@@ -3056,6 +3130,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const reelStage = $('.showreel');
   if (reelStage) reelStage.addEventListener('click', (e) => {
     if (e.target.closest('#reelPlay')) return;
+    /* while the center button is auto-hidden, a tap on the frame only brings it back */
+    if (reelPlay && reelPlay.classList.contains('is-hidden')){
+      showReelPlay(true);
+      return;
+    }
     const id = currentReel; if (!id) return;
     const cur = workById(id); if (!cur) return;
     if (filter === 'design') applyFilter('all', false);
@@ -3072,6 +3151,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (reelVideo.paused){ const p = reelVideo.play(); if (p && p.catch) p.catch(()=>{}); }
     else reelVideo.pause();
+  });
+  /* desktop mouse: hovering the featured frame reveals the center button and restarts its 3s timer */
+  const reelFrameEl = $('#reelFrame');
+  if (reelFrameEl) reelFrameEl.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    showReelPlay(true);
+  });
+  if (reelFrameEl) reelFrameEl.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    showReelPlay(true);
   });
   window.addEventListener('load', () => {
     syncThumbs();
@@ -3109,7 +3198,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const syncFullscreenVideo = () => {
     const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || null;
     const v = $('#lbMedia').querySelector('video');
-    if (v) v.classList.toggle('is-fullscreen', v === fsEl || v.webkitDisplayingFullscreen === true);
+    if (v){
+      const inFs = v === fsEl || v.webkitDisplayingFullscreen === true;
+      v.classList.toggle('is-fullscreen', inFs);
+      /* controls stay up in fullscreen (the exit button lives in them); back in the card they resume the 3s hide */
+      if (inFs) showLbControls(v, false);
+      else if (!v.paused) scheduleLbControlsHide(v);
+    }
   };
   ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange'].forEach(ev => document.addEventListener(ev, syncFullscreenVideo));
 
@@ -3118,6 +3213,15 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#lbPrev').addEventListener('click', ()=> stepLightbox(-1));
   $('#lbNext').addEventListener('click', ()=> stepLightbox(1));
   $('#lb').addEventListener('click', e => { if (e.target === $('#lb')) closeLightbox(); });
+  /* one tap on an unobstructed lightbox video reveals its controls — without pausing */
+  $('#lbMedia').addEventListener('click', e => {
+    const v = e.target.closest('video'); if (!v) return;
+    if (v.dataset.controlsHidden === '1'){
+      e.preventDefault();
+      e.stopPropagation();
+      showLbControls(v, true);
+    }
+  });
   $('#lbSound').addEventListener('click', () => {
     const v = $('#lbMedia').querySelector('video'); if (!v) return;
     const turnOn = v.muted || v.volume === 0;
