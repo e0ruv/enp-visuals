@@ -160,14 +160,14 @@ ul{list-style:none; margin:0; padding:0}
 .hero-cta{display:flex; justify-content:center; align-items:center; gap:12px; margin-top:24px}
 
 /* showreel stage */
-.reel-stage{position:relative; max-width:1080px; margin:clamp(28px,4.4vh,44px) auto 0; isolation:isolate; --reel-maxh:min(74vh, 660px)}
+.reel-stage{position:relative; max-width:1080px; margin:clamp(28px,4.4vh,44px) auto 0; isolation:isolate}
 .reel-stage::before{content:""; position:absolute; z-index:0; left:9%; right:9%; bottom:-48px; height:170px; pointer-events:none;
   background:radial-gradient(ellipse 50% 60% at 50% 50%, rgba(232,150,80,.30), rgba(232,150,80,0) 70%); filter:blur(26px)}
-/* the featured frame takes the current video's own aspect ratio (--reel-ar, set from its natural
-   width/height in JS) so the preview shows the whole picture instead of a zoomed crop; the
-   max-height cap keeps a tall portrait video from outgrowing the viewport */
-.reel-frame{position:relative; width:min(100%, calc(var(--reel-maxh, 660px) * var(--reel-ar, 1.7778))); margin:0 auto; aspect-ratio:var(--reel-ar, 16/9)}
-.peek{position:absolute; z-index:1; top:26px; width:calc(100% - 104px); aspect-ratio:var(--reel-ar, 16/9); border-radius:28px; overflow:hidden;
+/* the featured preview keeps the compact 16:9 frame (4:3 on mobile) and fills it with
+   object-fit: cover — the uncropped original frame is shown only when a video enters native
+   fullscreen (see the fullscreen rules in the work viewer section) */
+.reel-frame{position:relative; width:100%; margin:0 auto; aspect-ratio:16/9}
+.peek{position:absolute; z-index:1; top:26px; width:calc(100% - 104px); aspect-ratio:16/9; border-radius:28px; overflow:hidden;
   box-shadow:0 20px 44px -18px rgba(0,0,0,.35); border:1px solid rgba(0,0,0,.08)}
 .peek img{width:100%; height:100%; object-fit:cover; filter:brightness(.36) saturate(.7) blur(1px)}
 .peek-l{left:-30px; transform:rotate(-1.8deg)}
@@ -385,6 +385,19 @@ ul{list-style:none; margin:0; padding:0}
   max-width:100%; overflow:hidden; background:#0A0A0B}
 .lb-media video,.lb-media img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:transparent}
 .lb-media iframe{position:absolute; inset:0; width:100%; height:100%; border:0; background:#000}
+/* video works keep the compact preview proportion in the viewer — 16:9 on desktop, 4:3 on
+   mobile, matching the hero preview — with object-fit: cover; design pictures still take
+   their own natural ratio (--lb-ar set inline from naturalWidth/Height in paintLightbox) */
+.lb-card.is-video{--lb-ar:1.7778}
+@media (max-width:640px){ .lb-card.is-video{--lb-ar:1.3333} }
+/* native fullscreen (iOS Safari video fullscreen · Fullscreen API on desktop): show the whole
+   uncropped original video frame instead of the compact preview crop */
+video:fullscreen{position:fixed !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:contain !important; background:#000 !important}
+video:-webkit-full-screen{position:fixed !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:contain !important; background:#000 !important}
+video:-moz-full-screen{position:fixed !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:contain !important; background:#000 !important}
+video.is-fullscreen{position:fixed !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:contain !important; background:#000 !important}
+video::backdrop{background:#000}
+video::-webkit-backdrop{background:#000}
 .lb-media .fallback{width:min(560px,80vw); aspect-ratio:16/9; display:grid; place-items:center; text-align:center; border-radius:20px;
   background:rgba(255,255,255,.06); color:#A1A1A6; font-size:14px; padding:24px}
 .lb-media.sw-r{animation:lbR .36s var(--ease) both}
@@ -657,6 +670,7 @@ img.img-wait{opacity:0}
   .hero-sub{font-size:16px; padding:0 2px}
   .cta{height:44px; padding:0 20px; font-size:14.5px}
   .reel-stage{margin-top:26px}
+  .reel-frame{aspect-ratio:4/3}
   .showreel{border-radius:22px}
   .reel-top{top:12px; left:12px; right:12px; gap:6px}
   .gpill{padding:6px 10px; font-size:11px; gap:5px}
@@ -1770,38 +1784,6 @@ function resumeReelAfterLightbox(){
   if (!rv.getAttribute('src')) return;
   playReelWithSound(rv);
 }
-/* The featured frame takes the current video's own aspect ratio (--reel-ar on #reelFrame), so
-   the preview shows the whole picture with no zoomed crop; the lightbox keeps the same natural
-   videoWidth / videoHeight ratio. Until the video's metadata arrives, its poster's own ratio
-   is the provisional value. */
-let reelArToken = 0;
-const reelRatioCache = {};   /* media or poster src -> natural width / height */
-function setReelAr(ar){
-  const frame = $('#reelFrame');
-  if (!frame || !isFinite(ar) || ar <= 0) return;
-  frame.style.setProperty('--reel-ar', Math.max(0.25, Math.min(4, ar)).toFixed(4));
-}
-function refreshReelAr(){
-  const rv = $('#reelVideo'), frame = $('#reelFrame');
-  if (!rv || !frame) return;
-  const src = rv.getAttribute('src') || '';
-  if (src && reelRatioCache[src]){ setReelAr(reelRatioCache[src]); return; }
-  const w = currentReel ? workById(currentReel) : null;
-  const poster = w ? posterSrcOf(w) : '';
-  if (poster && reelRatioCache[poster]){ setReelAr(reelRatioCache[poster]); return; }
-  if (poster){
-    const token = reelArToken;
-    const img = new Image();
-    img.onload = () => {
-      if (!img.naturalWidth || !img.naturalHeight) return;
-      reelRatioCache[poster] = img.naturalWidth / img.naturalHeight;
-      if (token === reelArToken) refreshReelAr();
-    };
-    img.src = posterImgSrc(poster);
-    return;
-  }
-  setReelAr(16/9);
-}
 function setReel(id){
   const w = workById(id);
   if (!w || typeKey(w) !== 'video') return;
@@ -1824,8 +1806,6 @@ function setReel(id){
     else rv.removeAttribute('src');
     try { rv.load(); } catch(e){}
     if (wantSrc) playReelWithSound(rv);
-    reelArToken++;
-    refreshReelAr();
     const prog = $('#reelProg'); if (prog) prog.style.width = '0%';
   }
   const title = $('#reelTitle');
@@ -1961,19 +1941,26 @@ function paintLightbox(dir){
   media.querySelectorAll('iframe').forEach(el => { try { el.src = 'about:blank'; el.removeAttribute('src'); } catch(e){} });
   media.innerHTML = '';
   setSoundUI(null);
-  /* the media frame shrinks to the picture's own aspect ratio (see .lb-media in CSS) */
+  /* design pictures shrink to their own natural aspect ratio (--lb-ar set inline from
+     naturalWidth/Height); video works keep the compact preview frame — 16:9 desktop, 4:3
+     mobile (.lb-card.is-video in CSS) — with object-fit: cover, and show the full uncropped
+     original frame only when the video enters native fullscreen */
   const card = $('.lb-card');
-  const setAr = (w0, h0) => { if (card && w0 > 0 && h0 > 0) card.style.setProperty('--lb-ar', (w0 / h0).toFixed(4)); };
-  if (card){
-    const ratioAr = { feature: 16/9, portrait: 4/5, tall: 9/16, landscape: 3/2, square: 1 };
-    card.style.setProperty('--lb-ar', String(ratioAr[w.ratio] || 4/3));
-  }
   const url = mediaOf(w);
-  if (typeKey(w) === 'video' && url){
+  const isVideoWork = typeKey(w) === 'video' && !!url;
+  if (card){
+    card.classList.toggle('is-video', isVideoWork);
+    if (isVideoWork) card.style.removeProperty('--lb-ar');
+    else {
+      const ratioAr = { feature: 16/9, portrait: 4/5, tall: 9/16, landscape: 3/2, square: 1 };
+      card.style.setProperty('--lb-ar', String(ratioAr[w.ratio] || 4/3));
+    }
+  }
+  const setAr = (w0, h0) => { if (card && !isVideoWork && w0 > 0 && h0 > 0) card.style.setProperty('--lb-ar', (w0 / h0).toFixed(4)); };
+  if (isVideoWork){
     const e = embedFor(url);
     if (e.type === 'iframe'){
       /* YouTube and Streamable bring their own controls, so #lbSound stays hidden (setSoundUI(null) above) */
-      setAr(16, 9);
       const f = document.createElement('iframe');
       f.src = e.src;
       f.allow = e.allow || 'autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -1988,10 +1975,11 @@ function paintLightbox(dir){
       v.setAttribute('playsinline', ''); v.preload = 'auto';
       if (posterOf(w)) v.poster = posterImgSrc(posterOf(w));
       v.addEventListener('volumechange', () => { if (v === media.querySelector('video')) setSoundUI(!v.muted && v.volume > 0); });
-      const applyVideoAr = () => { if (v.isConnected) setAr(v.videoWidth, v.videoHeight); };
-      v.addEventListener('loadedmetadata', applyVideoAr, { once: true });
+      /* native fullscreen switches this video to the full uncropped frame (see the fullscreen
+         rules in CSS); iOS Safari signals native video fullscreen with webkitbegin/endfullscreen */
+      v.addEventListener('webkitbeginfullscreen', () => v.classList.add('is-fullscreen'));
+      v.addEventListener('webkitendfullscreen', () => v.classList.remove('is-fullscreen'));
       media.appendChild(v);
-      applyVideoAr();
       startLightboxVideo(v);
     }
   } else if (posterOf(w)){
@@ -3057,12 +3045,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (reelVideo){
     reelVideo.addEventListener('play', () => setPlaying(true));
     reelVideo.addEventListener('pause', () => setPlaying(false));
-    reelVideo.addEventListener('loadedmetadata', () => {
-      const src = reelVideo.getAttribute('src') || '';
-      if (!src || !reelVideo.videoWidth || !reelVideo.videoHeight) return;
-      reelRatioCache[src] = reelVideo.videoWidth / reelVideo.videoHeight;
-      refreshReelAr();
-    });
+    reelVideo.addEventListener('webkitbeginfullscreen', () => reelVideo.classList.add('is-fullscreen'));
+    reelVideo.addEventListener('webkitendfullscreen', () => reelVideo.classList.remove('is-fullscreen'));
     reelVideo.addEventListener('timeupdate', () => {
       if (reelProg && reelVideo.duration && isFinite(reelVideo.duration)){
         reelProg.style.width = Math.min(100, (reelVideo.currentTime / reelVideo.duration) * 100).toFixed(2) + '%';
@@ -3120,6 +3104,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* language */
   $$('.lang button').forEach(b => b.addEventListener('click', ()=> setLang(b.dataset.lang)));
+
+  /* fullscreen API (desktop browsers): mirror :fullscreen onto the video's is-fullscreen class */
+  const syncFullscreenVideo = () => {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || null;
+    const v = $('#lbMedia').querySelector('video');
+    if (v) v.classList.toggle('is-fullscreen', v === fsEl || v.webkitDisplayingFullscreen === true);
+  };
+  ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange'].forEach(ev => document.addEventListener(ev, syncFullscreenVideo));
 
   /* lightbox */
   $('#lbClose').addEventListener('click', closeLightbox);
