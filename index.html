@@ -1786,6 +1786,8 @@ function armReelUnmuteOnGesture(){
     evs.forEach(ev => document.removeEventListener(ev, unlock, true));
     reelUnlockArmed = false;
     const v = $('#reelVideo'); if (!v || !v.getAttribute('src') || !v.muted) return;
+    /* never (re)start the reel from a stale gesture while hidden or behind the viewer */
+    if (document.hidden || v.paused || isLightboxOpen()) return;
     v.muted = false; v.volume = 1;
     const p = v.play(); if (p && p.catch) p.catch(()=>{});
   };
@@ -1793,11 +1795,15 @@ function armReelUnmuteOnGesture(){
 }
 function playReelWithSound(rv){
   if (!rv) return;
+  /* only on the visible hero page with the viewer closed */
+  if (document.hidden || isLightboxOpen()) return;
+  const epoch = mediaPlayEpoch;
   rv.muted = false; rv.volume = 1;
   let p = null;
   try { p = rv.play(); } catch(e){ return; }
   if (p && p.catch) p.catch(err => {
-    if (!rv.isConnected || rv.muted) return;
+    if (epoch !== mediaPlayEpoch) return;
+    if (!rv.isConnected || rv.muted || document.hidden || isLightboxOpen()) return;
     /* only an autoplay-policy block calls for the muted fallback */
     if (err && err.name && err.name !== 'NotAllowedError') return;
     rv.muted = true;
@@ -1805,19 +1811,88 @@ function playReelWithSound(rv){
     armReelUnmuteOnGesture();
   });
 }
+
+/* ------------------------------------------------------------------ background playback guard
+   iOS Safari keeps the media / Now Playing audio session alive while an unmuted <video>
+   keeps playing after the tab is hidden, sent to the background or closed. Every page
+   lifecycle exit therefore funnels through pauseAllVideos(): pause every <video> on the
+   page, mute it so the OS audio session is released, invalidate pending play() promises
+   and cancel the auto-hide timers. When the page comes back (visibilitychange → visible,
+   or bfcache pageshow) the mute state is restored and the hero reel resumes only if it
+   was playing, the viewer is closed and the page is visible. */
+let mediaPlayEpoch = 0;            /* bumped on every pause so stale play() rejections cannot restart video */
+let reelWasPlayingForLb = false;   /* the hero reel was playing when the viewer opened */
+let reelResumeOnReturn = false;    /* the hero reel was playing when the page went to the background */
+let pendingReelAutoplay = false;   /* the page loaded while hidden — start the reel once visible */
+const lifecycleMuted = new Map();  /* video -> muted flag before a lifecycle pause */
+
+function isLightboxOpen(){
+  const lb = $('#lb');
+  return !!(lb && lb.classList.contains('open'));
+}
+
+/* Pause, mute and tear down playback of every <video> on the page (hero reel, lightbox
+   video, hover previews, fallback posters). Safe to call repeatedly. */
+function pauseAllVideos(opts){
+  const o = opts || {};
+  lifecycleMuted.forEach((_, v) => { if (!v.isConnected) lifecycleMuted.delete(v); });
+  const hadSnapshot = lifecycleMuted.size > 0;
+  let reelPlaying = false;
+  document.querySelectorAll('video').forEach(v => {
+    if (!lifecycleMuted.has(v)) lifecycleMuted.set(v, v.muted);
+    if (v.id === 'reelVideo' && !v.paused && !isLightboxOpen()) reelPlaying = true;
+    try { v.pause(); } catch(e){}
+    if (o.mute !== false){ try { v.muted = true; } catch(e){} }
+  });
+  mediaPlayEpoch++;
+  clearReelPlayHideTimer();
+  clearLbControlsTimer();
+  if (o.rememberReel !== false && !hadSnapshot) reelResumeOnReturn = reelPlaying;
+  return reelPlaying;
+}
+
+/* Coming back to a visible page: restore each video's mute flag, then resume the hero reel
+   only when it was playing before the page went away (or loaded in a background tab). */
+function restoreVideosAfterBackground(){
+  lifecycleMuted.forEach((wasMuted, v) => {
+    if (!v.isConnected) return;
+    try { if (v.muted !== wasMuted) v.muted = wasMuted; } catch(e){}
+  });
+  lifecycleMuted.clear();
+  const shouldResume = reelResumeOnReturn;
+  const autoplayPending = pendingReelAutoplay;
+  reelResumeOnReturn = false;
+  pendingReelAutoplay = false;
+  if (document.hidden || (!shouldResume && !autoplayPending)) return;
+  const rv = $('#reelVideo');
+  if (!rv || !rv.isConnected || !rv.getAttribute('src') || !rv.paused || isLightboxOpen()) return;
+  playReelWithSound(rv);
+}
+
+/* every way the page can leave: hidden tab / app switch / lock screen / navigation / freeze */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseAllVideos();
+  else restoreVideosAfterBackground();
+});
+window.addEventListener('pagehide', () => pauseAllVideos());
+window.addEventListener('beforeunload', () => pauseAllVideos());
+document.addEventListener('freeze', () => pauseAllVideos());
+window.addEventListener('freeze', () => pauseAllVideos());
+window.addEventListener('pageshow', (e) => { if (e.persisted) restoreVideosAfterBackground(); });
+
 /* the hero reel stays behind the lightbox — pause it while the viewer is open so its audio
    never doubles the lightbox video's own sound */
-let reelWasPlayingForLb = false;
 function pauseReelForLightbox(){
   const rv = $('#reelVideo'); if (!rv) return;
-  reelWasPlayingForLb = !rv.paused;
+  reelWasPlayingForLb = !rv.paused && !rv.ended;
+  mediaPlayEpoch++;
   try { rv.muted = true; rv.pause(); } catch(e){}
 }
 function resumeReelAfterLightbox(){
   const rv = $('#reelVideo');
   if (!rv || !reelWasPlayingForLb) return;
   reelWasPlayingForLb = false;
-  if (!rv.getAttribute('src')) return;
+  if (document.hidden || isLightboxOpen() || !rv.getAttribute('src')) return;
   playReelWithSound(rv);
 }
 function setReel(id){
@@ -1939,11 +2014,13 @@ function setSoundUI(on){
    (muted = false, volume = 1). Only if the browser blocks unmuted playback do we
    fall back to muted playback and flip the toggle to OFF — the user can press it. */
 function startLightboxVideo(v){
+  const epoch = mediaPlayEpoch;
   v.muted = false; v.defaultMuted = false; v.volume = 1;
   setSoundUI(true);
   let pr = null;
   try { pr = v.play(); } catch(e){ return; }
   if (pr && pr.then) pr.catch(err => {
+    if (epoch !== mediaPlayEpoch) return;
     if (!v.isConnected || v.muted) return;
     /* only an autoplay-policy block calls for the muted fallback — a codec that
        cannot decode would fail the same way muted, so leave the toggle as is */
@@ -2000,12 +2077,25 @@ function scheduleLbControlsHide(v){
   lbControlsTimer = setTimeout(() => hideLbControls(v), LB_CONTROLS_HIDE_MS);
 }
 
+function releaseVideo(v){
+  if (!v) return;
+  try { v.pause(); } catch(e){}
+  try { v.removeAttribute('src'); v.load(); } catch(e){}
+}
+
 function paintLightbox(dir){
   const w = lightboxList[lightboxIndex];
   if (!w) return;
   const media = $('#lbMedia');
   clearLbControlsTimer();
-  media.querySelectorAll('video').forEach(el => { try { el.pause(); el.removeAttribute('src'); el.load(); } catch(e){} });
+  mediaPlayEpoch++;
+  /* the hero reel never runs behind the open viewer */
+  const heroReel = $('#reelVideo');
+  if (heroReel && !heroReel.paused){
+    reelWasPlayingForLb = true;
+    try { heroReel.muted = true; heroReel.pause(); } catch(e){}
+  }
+  media.querySelectorAll('video').forEach(releaseVideo);
   /* stop any embedded player from before (YouTube / Streamable) before swapping works */
   media.querySelectorAll('iframe').forEach(el => { try { el.src = 'about:blank'; el.removeAttribute('src'); } catch(e){} });
   media.innerHTML = '';
@@ -2127,8 +2217,11 @@ function paintLightbox(dir){
 
 function closeLightbox(){
   clearLbControlsTimer();
+  mediaPlayEpoch++;
   const media = $('#lbMedia');
-  media.querySelectorAll('video').forEach(v => { try { v.pause(); } catch(e){} });
+  /* pause AND release the decoder right away (removeAttribute('src') + load()) so iOS drops
+     the media / audio session immediately instead of keeping background sound alive */
+  media.querySelectorAll('video').forEach(releaseVideo);
   /* blank the embedded player right away so its audio cannot keep playing while the viewer fades out */
   media.querySelectorAll('iframe').forEach(f => { try { f.src = 'about:blank'; f.removeAttribute('src'); } catch(e){} });
   $('#lb').classList.remove('open');
@@ -3149,7 +3242,7 @@ document.addEventListener('DOMContentLoaded', () => {
       openLightbox(cur.id);
       return;
     }
-    if (reelVideo.paused){ const p = reelVideo.play(); if (p && p.catch) p.catch(()=>{}); }
+    if (reelVideo.paused) playReelWithSound(reelVideo);
     else reelVideo.pause();
   });
   /* desktop mouse: hovering the featured frame reveals the center button and restarts its 3s timer */
@@ -3164,7 +3257,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   window.addEventListener('load', () => {
     syncThumbs();
-    if (reelVideo && reelVideo.getAttribute('src') && reelVideo.paused) playReelWithSound(reelVideo);
+    if (reelVideo && reelVideo.getAttribute('src') && reelVideo.paused){
+      /* a tab opened in the background waits for visibility instead of playing unseen */
+      if (document.hidden) pendingReelAutoplay = true;
+      else playReelWithSound(reelVideo);
+    }
   });
 
   /* segmented thumbs: place after layout, re-place once fonts settle */
