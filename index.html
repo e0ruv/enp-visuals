@@ -1611,7 +1611,7 @@ function stillCard(w, i){
       <div class="s-meta">
         <div class="s-meta-top">
           <h3>${esc(w.title)}</h3>
-          <span class="s-idx">${esc(genreLabel(w))} ${pad2(i+1)}</span>
+          <span class="s-idx">${esc(t('kind.design'))} ${pad2(i+1)}</span>
         </div>
         ${tText ? `<p class="still-tools">${esc(t('facts.tools'))} · ${esc(tText)}</p>` : ''}
       </div>
@@ -2161,7 +2161,7 @@ function paintLightbox(dir){
   const sameType = works.filter(x => typeKey(x) === typeKey(w));
   const num = pad2(sameType.findIndex(x => x.id === w.id) + 1);
   $('#lbCount').textContent = `${pad2(lightboxIndex+1)} / ${pad2(lightboxList.length)}`;
-  $('#lbKicker').textContent = genreLabel(w) + ' · ' + num;
+  $('#lbKicker').textContent = (typeKey(w) === 'design' ? t('kind.design') : genreLabel(w)) + ' · ' + num;
   $('#lbTitle').textContent = w.title || '—';
   const descEl = $('#lbDesc');
   if (descEl){

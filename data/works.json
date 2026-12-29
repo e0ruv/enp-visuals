@@ -1,6 +1,6 @@
 {
   "studio": "enp visuals",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "works": [
     {
       "id": "w1",
@@ -159,6 +159,45 @@
       "tools": "Nano Banana 3, GPT Image 2.6",
       "descKo": "액체 금속 주얼리가 디지털 글리치로 흩어지는 순간, 물질과 기술의 경계를 시각화한 작품.",
       "descEn": "Sculptural chrome jewelry dissolves into digital interference, blurring the line between matter and technology."
+    },
+    {
+      "id": "w25",
+      "type": "design",
+      "title": "RUBY IN THE SNOW",
+      "ratio": "portrait",
+      "poster": "media/ruby-in-the-snow-20261229.jpg",
+      "palette": "#580B1A, #615A5B, #868283, #9FA4AF, #D5D5DA",
+      "tools": "Nano Banana 3, GPT Image 2.6",
+      "genre": "Luxury Fashion Campaign",
+      "format": "AI Visual Art",
+      "descKo": "설원 위 선명한 붉은 코트와 길게 이어진 발자국을 통해 고요함 속에서도 빛나는 존재감을 표현한 작품.",
+      "descEn": "A vivid crimson coat and a trail of footprints evoke a striking presence within the stillness of a winter landscape."
+    },
+    {
+      "id": "w24",
+      "type": "design",
+      "title": "SILK GRAVITY",
+      "ratio": "portrait",
+      "poster": "media/silk-gravity-20261229.jpg",
+      "palette": "#161616, #313131, #535353, #7E7D7D, #B6B5B5",
+      "tools": "Nano Banana 3, GPT Image 2.6",
+      "genre": "Avant-garde Fashion Editorial",
+      "format": "AI Visual Art",
+      "descKo": "거대한 검은 실크의 드레이프와 인물의 절제된 실루엣을 통해 중력과 소재의 조형적 아름다움을 탐구한 작품.",
+      "descEn": "An exploration of gravity and the sculptural beauty of fabric, expressed through monumental black silk and a restrained silhouette."
+    },
+    {
+      "id": "w26",
+      "type": "design",
+      "title": "BLINDING RED SAIL",
+      "ratio": "portrait",
+      "poster": "media/blinding-red-sail-20261229.jpg",
+      "palette": "#5A1314, #5F4B3F, #85796E, #A3A09C, #BEB8B2",
+      "tools": "Nano Banana 3, GPT Image 2.6",
+      "genre": "Cinematic Fashion Editorial",
+      "format": "AI Visual Art",
+      "descKo": "거센 파도와 바람에 휘날리는 붉은 실루엣을 통해 자연의 거대한 에너지와 인간의 자유를 시각화한 작품.",
+      "descEn": "A windswept crimson silhouette against the open sea captures the raw energy of nature and the spirit of freedom."
     },
     {
       "id": "w23",
