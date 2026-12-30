@@ -1,6 +1,6 @@
 {
   "studio": "enp visuals",
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "works": [
     {
       "id": "w1",
@@ -16,6 +16,22 @@
       "duration": "15s",
       "descKo": "천사와 악마의 이루어질 수 없는 사랑을 담은 다크 판타지 비주얼 아트.\n\n빛과 어둠, 차가운 폭풍과 뜨거운 불꽃의 시각적 대비를 통해 금지된 사랑과 비극적 운명을 표현했다. 모든 것이 소멸한 뒤 남겨진 두 깃털은 죽음조차 지우지 못한 사랑의 흔적을 상징한다.",
       "descEn": "A dark fantasy visual piece exploring the forbidden love between an angel and a demon.\n\nThrough contrasting imagery of light and darkness, violent storms and burning flames, the film explores love in defiance of fate. Two feathers remain after their destruction, symbolizing a bond that transcends existence."
+    },
+    {
+      "id": "w27",
+      "type": "video",
+      "title": "Not Birds",
+      "ratio": "feature",
+      "media": "media/video-not-birds-20261230.mp4",
+      "poster": "media/poster-not-birds-20261230.jpg",
+      "frame": "24fps",
+      "palette": "#374340, #616E6B, #90908E, #C8AEB0, #EDCDCF",
+      "tools": "Blender 4.3, Meta Muse Video 2.0",
+      "genre": "AI Short Film · Dreamcore · Uncanny Cinema",
+      "format": "4:3 · 24fps · 15s",
+      "duration": "15s",
+      "descKo": "은은한 핑크빛 하늘에서 새 떼처럼 쏟아져 내리는 존재들. Blender 3D 프리비즈와 Meta Muse Video 2.0으로 완성한 16mm 드림코어 단편.",
+      "descEn": "At first glance, they look like birds falling from a blush-pink sky. A 16mm dreamcore short built from custom Blender 3D previs and Meta Muse Video 2.0."
     },
     {
       "id": "w8",
